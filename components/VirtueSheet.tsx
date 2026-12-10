@@ -86,7 +86,7 @@ export default function VirtueSheet({ virtue, isAdmin, onClose, onEssayChange }:
         <div className="overflow-y-auto px-5 pb-10 flex-1">
           {/* Virtue name */}
           <div className="mb-1">
-            <span className="font-mono text-caption text-gold uppercase tracking-widest">
+            <span className="t-label text-gold">
               Week {virtue.order} of {virtue.virtueCount}
             </span>
           </div>
@@ -99,7 +99,7 @@ export default function VirtueSheet({ virtue, isAdmin, onClose, onEssayChange }:
 
           {/* Reflection */}
           <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-caption uppercase tracking-widest text-dim">
+            <p className="t-label">
               Reflection
             </p>
             {isAdmin && !editing && (
@@ -125,13 +125,13 @@ export default function VirtueSheet({ virtue, isAdmin, onClose, onEssayChange }:
                 <button
                   onClick={save}
                   disabled={saving}
-                  className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-mono text-xs px-4 py-2 rounded-pill min-h-[36px] disabled:opacity-50"
+                  className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-body text-xs px-4 py-2 rounded-pill min-h-[36px] disabled:opacity-50"
                 >
                   <Check size={13} /> {saving ? "Saving…" : "Save"}
                 </button>
                 <button
                   onClick={cancel}
-                  className="flex items-center gap-1.5 text-dim font-mono text-xs px-3 py-2 rounded-pill border border-border min-h-[36px]"
+                  className="flex items-center gap-1.5 text-muted font-body text-xs px-3 py-2 rounded-pill border border-border min-h-[36px]"
                 >
                   <X size={13} /> Cancel
                 </button>
@@ -155,13 +155,13 @@ export default function VirtueSheet({ virtue, isAdmin, onClose, onEssayChange }:
             >
               {isAdmin ? (
                 <>
-                  <p className="font-heading text-base italic text-dim mb-1">Write your reflection</p>
+                  <p className="font-heading text-base italic text-muted mb-1">Write your reflection</p>
                   <p className="font-body text-xs text-dim">
                     What does it mean to be {virtue.name.toLowerCase()}? Tap to begin.
                   </p>
                 </>
               ) : (
-                <p className="font-body text-sm italic text-dim">No reflection written yet.</p>
+                <p className="font-body text-sm italic text-muted">No reflection written yet.</p>
               )}
             </div>
           )}

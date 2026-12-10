@@ -26,14 +26,14 @@ The data layer must stay consistent for that future migration (MongoDB + REST AP
 ## Design System
 
 ### Colors
-Source of truth is `tailwind.config.ts` — this list mirrors it (readability pass, Oct 2026).
+Source of truth is `tailwind.config.ts` — this list mirrors it (readability passes Oct + Dec 2026).
 ```
 bg-primary:     #18160f   (warm near-black — all backgrounds)
 bg-card:        #211f17   (card surfaces)
 bg-card-hover:  #2a2720
 text-primary:   #ece5d3   (parchment white, ≈12.5:1 on card)
-text-muted:     #b3ab96   (≈7:1 on card)
-text-dim:       #8e8673   (≈4.6:1 on card — the floor for any readable text)
+text-muted:     #c2baa5   (≈8.5:1 on card — secondary text, labels, text buttons)
+text-dim:       #9d9581   (≈5.5:1 on card, 5.0 on card-hover — tertiary only: hints, timestamps, placeholders, done/disabled)
 olive:          #7a9248   (primary action, streaks, done states)
 olive-light:    #8aaa55
 gold:           #c4a84a   (virtue accent, etymology highlights)
@@ -48,15 +48,17 @@ border-light:   #4d4a3c
 ```
 
 ### Readability rules
-- Text must hit WCAG AA (≥4.5:1) against `card`. `dim` is the dimmest allowed text color — don't fade text further with `opacity-*` below ~60%.
+- Text must hit WCAG AA (≥4.5:1) against `card` **and** `card-hover`. `dim` is the dimmest allowed text color — don't fade text with `opacity-*` or `text-x/NN`.
+- Color hierarchy: things you read or act on are `text`; secondary info, section labels and text buttons are `muted`; `dim` is tertiary only. `dim` should never be the most common text color on a screen.
 - Olive fills take **dark** text (`bg-olive text-bg`, ≈5.2:1); cream on olive is only ≈2.8:1. Blue fills use `bg-blue-muted text-text`.
-- Smallest font sizes are the `text-micro` (11px) and `text-caption` (12px) tokens — never `text-[9px]`/`text-[10px]`.
+- Type scale (raised Dec 2026): `text-micro` 12px, `text-caption` 13px, `text-xs` 13px, `text-sm` 15px (body). Never use `text-[Npx]` below these.
 - Inline icons next to text are ≥13px; habit icons on rows are 20px; bottom-nav icons are 22px.
 
 ### Typography
-- **Headings/Virtue names**: Playfair Display (serif, italic for virtue word)
-- **Data/Timers/Labels**: IBM Plex Mono
-- **Body/UI**: Inter
+- **Headings/Virtue names**: Playfair Display (serif, italic for virtue word). Use it at ≥16px only; italic Playfair never goes in `dim`.
+- **Numbers only**: IBM Plex Mono — timers, durations, %, X/Y counts, scores, slugs/ids. Never for words: a label, button, status word or sentence set in mono is a readability bug. `.font-mono` gets `tabular-nums` globally.
+- **Everything else** (labels, buttons, hints, names, phrases that mix numbers and words like "2h 10m projected"): Inter. Use `font-body tabular-nums` when a phrase has digits.
+- Type-role classes in `app/globals.css`: `t-label` (section eyebrow: Inter semibold 12px caps, 0.08em tracking, `muted`), `t-meta` (Inter 13px `dim`), `t-data` (mono tabular). `t-label` sets its own color, so add `text-inherit` where it should follow a parent's color (e.g. active tab states).
 - All loaded via Google Fonts
 
 ### Border Radius
@@ -248,13 +250,13 @@ border-light:   #4d4a3c
 - [x] Milestones inside goal (ordered, with targetDate)
 - [x] Tasks inside milestones (scheduledDate optional)
 - [x] Progress calculation — lowest unit wins (implemented exactly as specced, see `docs/features/goals.md`)
-      - Milestone.complete is DERIVED, but write-time-derived and persisted, not recomputed on read — has a known staleness edge case, see `docs/features/goals.md`
+      - Milestone.complete is DERIVED, but write-time-derived and persisted, not recomputed on read, via one shared `deriveMilestoneComplete()` in `models/Goal.ts` (last-task-deleted staleness fixed Dec 2026)
 - [ ] **`HabitGoalLink` model was never built** — doesn't exist anywhere in code. `RoutineItem.linkedGoalId` exists in the schema but no API route ever sets it. There is currently no way to link a habit to a goal at all.
 - [ ] Habit adherence % on goal detail — not built (blocked on the above)
-- [ ] Outcome log — **schema-only**: `outcomeLog` exists on `Goal` but no API route ever writes to it; the goal-detail UI only reads (always empty) — see `docs/features/goals.md`
+- [x] Outcome log — check-ins via `POST /api/goals/[id]/outcome` + `OutcomeCard` on goal detail (Dec 2026); line chart still not built — see `docs/features/goals.md`
 - [ ] **Tasks do NOT appear in the Today view** — contrary to the original plan, nothing queries `Goal.milestones[].tasks[]` from the Routines page. What *does* appear in Today view is the separate, later-added standalone `Todo` model (`docs/features/todos.md`) — goal tasks and todos are two unrelated collections sharing only a creation UI (`FABTaskSheet`).
 - [ ] Active goal progress card on Today view — not built
-- [x] Goal detail page: progress bar, milestones+tasks, outcome-metric card (read-only display, see above)
+- [x] Goal detail page: progress bar, milestones+tasks, outcome-metric card with check-in logging, edit sheets for goal and task
 
 ### Phase 3 — Virtues — BUILT, but redesigned around a "Philosophy" marketplace
 - [x] Weekly rotation logic — generalized from a hardcoded `% 13` to `% virtueCount`, since virtue sets are no longer a single fixed list — see below
@@ -413,7 +415,7 @@ Every top-level tab is built. This section replaces the old "as of Jun 16 2025" 
 
 - **Routines**: BUILT — time-of-day groups (Morning/Afternoon/Evening + user-created custom groups) plus a standalone, never-collapsing **Habits** group; time-aware collapse, weekly schedule (`scheduledDays`) + success-threshold streak math, back-entry, a sequential "Start Routine" session with live projected-finish/timeline, drag-to-set-time, and a Lock Screen/Dynamic Island Live Activity mirror. See `docs/features/routines.md`, `habits.md`, `timer.md`, `live-activity.md`.
 - **Analytics**: BUILT — 7-day fixed-calendar-week / 30-day rolling toggle, schedule-aware per-habit pacing breakdown. See `docs/features/analytics.md`.
-- **Goals**: BUILT, with real gaps from the original plan — milestones/tasks and lowest-unit-wins progress work as designed; habit-goal linking (`HabitGoalLink`) was never built, outcome logging is schema-only (no write path), and goal tasks do **not** appear on the Today view. See `docs/features/goals.md`.
+- **Goals**: BUILT, with real gaps from the original plan — milestones/tasks and lowest-unit-wins progress work as designed; goal/milestone/task fields are all editable after creation (edit sheets, milestone reorder, move task between milestones, Dec 2026); outcome check-ins work but have no chart; habit-goal linking (`HabitGoalLink`) was never built, and goal tasks do **not** appear on the Today view. See `docs/features/goals.md`.
 - **Todos**: BUILT — a standalone quick-capture list, not part of the original plan; unrelated to Goals despite sharing a creation UI. See `docs/features/todos.md`.
 - **Virtues** (was "Review" in the original plan — see below): BUILT, redesigned around an admin-managed **Philosophy** marketplace (multiple named virtue sets, not one hardcoded 13-item list) with progressive virtue stacking for new users. Daily yes/no check-in + Sunday weekly review both work, but the "honesty rules" this file describes further down (no editing past answers, locked after Sunday) are **not enforced server-side** — only a client-side convenience. See `docs/features/virtues.md`.
 - **Routine Review**: BUILT — a separate weekly flow (not in the original plan) for reviewing a routine group's goal times/start time/order against real rolling averages. See `docs/features/routine-review.md`.

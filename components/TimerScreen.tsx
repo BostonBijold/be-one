@@ -129,7 +129,7 @@ export default function TimerScreen({ item, initialElapsed = 0, onComplete, onMi
         className="w-12 py-1 rounded bg-card border border-border-light text-center font-mono text-sm text-text"
         aria-label="Minutes"
       />
-      <span className="font-mono text-dim text-sm">m</span>
+      <span className="font-mono text-muted text-sm">m</span>
       <input
         type="number"
         inputMode="numeric"
@@ -138,18 +138,18 @@ export default function TimerScreen({ item, initialElapsed = 0, onComplete, onMi
         className="w-12 py-1 rounded bg-card border border-border-light text-center font-mono text-sm text-text"
         aria-label="Seconds"
       />
-      <span className="font-mono text-dim text-sm">s</span>
-      <button onClick={saveTimeEdit} className="ml-1 font-mono text-olive-light text-xs px-2 py-1 min-h-[32px]">
+      <span className="font-mono text-muted text-sm">s</span>
+      <button onClick={saveTimeEdit} className="ml-1 font-body text-olive-light text-xs px-2 py-1 min-h-[32px]">
         Save
       </button>
-      <button onClick={() => setIsEditingTime(false)} className="font-mono text-dim text-xs px-2 py-1 min-h-[32px]">
+      <button onClick={() => setIsEditingTime(false)} className="font-body text-muted text-xs px-2 py-1 min-h-[32px]">
         Cancel
       </button>
     </div>
   ) : (
     <button
       onClick={openTimeEditor}
-      className="flex items-center gap-1 mt-1 mx-auto font-mono text-xs text-dim min-h-[32px] px-2"
+      className="flex items-center gap-1 mt-1 mx-auto font-body text-xs text-muted min-h-[32px] px-2"
       aria-label="Edit elapsed time"
     >
       <Pencil size={13} />
@@ -177,11 +177,11 @@ export default function TimerScreen({ item, initialElapsed = 0, onComplete, onMi
     return (
       <div className="fixed inset-0 bg-bg z-50 flex flex-col max-w-mobile mx-auto">
         <div className="flex items-center justify-between px-4 pt-10 pb-2">
-          <button onClick={onClose} className="font-mono text-dim text-sm min-h-[44px] pr-4 flex items-center">
+          <button onClick={onClose} className="font-body text-muted text-sm min-h-[44px] pr-4 flex items-center">
             ← back
           </button>
           <div className="text-right">
-            <p className="font-mono text-dim text-caption uppercase tracking-wider">target</p>
+            <p className="t-label">target</p>
             <p className="font-mono text-muted text-sm">{item.projectedMinutes}m</p>
           </div>
         </div>
@@ -220,7 +220,7 @@ export default function TimerScreen({ item, initialElapsed = 0, onComplete, onMi
                 <span className="font-mono text-[2.5rem] font-semibold leading-none" style={{ color: timeColor }}>
                   {timeDisplay}
                 </span>
-                <span className="font-mono text-xs text-dim mt-1">
+                <span className="font-body text-xs text-dim mt-1">
                   {isOver ? "over target" : "remaining"}
                 </span>
               </div>
@@ -266,12 +266,12 @@ export default function TimerScreen({ item, initialElapsed = 0, onComplete, onMi
   return (
     <div className="fixed inset-0 bg-bg z-50 flex flex-col max-w-mobile mx-auto">
       <div className="flex items-center justify-between px-4 pt-10 pb-2">
-        <button onClick={onClose} className="font-mono text-dim text-sm min-h-[44px] pr-4 flex items-center">
+        <button onClick={onClose} className="font-body text-muted text-sm min-h-[44px] pr-4 flex items-center">
           ← back
         </button>
         <div className="text-right">
-          <p className="font-mono text-dim text-caption uppercase tracking-wider">stopwatch</p>
-          <p className="font-mono text-muted text-sm">no target</p>
+          <p className="t-label">stopwatch</p>
+          <p className="font-body text-muted text-sm">no target</p>
         </div>
       </div>
 
@@ -309,7 +309,7 @@ export default function TimerScreen({ item, initialElapsed = 0, onComplete, onMi
               <span className="font-mono text-[2.5rem] font-semibold leading-none text-text">
                 {timeDisplay}
               </span>
-              <span className="font-mono text-xs text-dim mt-1">elapsed</span>
+              <span className="font-body text-xs text-dim mt-1">elapsed</span>
             </div>
           </div>
         </div>

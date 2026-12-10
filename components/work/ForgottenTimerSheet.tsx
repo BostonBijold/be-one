@@ -37,7 +37,7 @@ export default function ForgottenTimerSheet({
     <WorkSheet title="Still running?" onClose={onKeepRunning}>
       <p className="font-body text-sm text-text">
         This session has been running for {hours} hours.
-        <span className="block mt-1 font-mono text-muted">{session.label}</span>
+        <span className="block mt-1 font-body text-muted">{session.label}</span>
       </p>
 
       {settingEnd ? (

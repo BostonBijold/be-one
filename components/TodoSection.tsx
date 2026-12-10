@@ -55,14 +55,14 @@ export default function TodoSection({
   return (
     <div className="mt-10">
       <div className="flex items-center gap-3 mb-4">
-        <span className="font-mono text-caption uppercase tracking-widest text-dim">
+        <span className="t-label">
           {title}{todos.length > 0 ? ` · ${doneCount}/${todos.length}` : ""}
         </span>
         <div className="flex-1 h-px bg-border" />
         {!addButtonLabel && (
           <button
             onClick={onAdd}
-            className="font-mono text-caption text-blue-light hover:text-blue-light/80 transition-colors"
+            className="font-body text-caption text-blue-light hover:text-blue-light/80 transition-colors"
           >
             + Add
           </button>
@@ -80,11 +80,11 @@ export default function TodoSection({
 
       {todos.length === 0 ? (
         addButtonLabel ? (
-          <p className="font-mono text-xs text-dim text-center py-4">Nothing scheduled yet.</p>
+          <p className="font-body text-xs text-dim text-center py-4">Nothing scheduled yet.</p>
         ) : (
           <button
             onClick={onAdd}
-            className="w-full flex items-center justify-center gap-2 border border-dashed border-border-light text-dim font-body text-sm py-5 rounded-card hover:border-blue-muted/40 hover:text-blue-light transition-colors min-h-[44px]"
+            className="w-full flex items-center justify-center gap-2 border border-dashed border-border-light text-muted font-body text-sm py-5 rounded-card hover:border-blue-muted/40 hover:text-blue-light transition-colors min-h-[44px]"
           >
             {emptyLabel}
           </button>
@@ -126,11 +126,11 @@ export default function TodoSection({
                     {todo.name}
                   </p>
                   {isOverdue ? (
-                    <p className="font-mono text-micro text-burgundy-light/70 uppercase tracking-widest mt-0.5">
+                    <p className="t-label text-burgundy-light mt-0.5">
                       {daysLate(todo.scheduledDate, viewingDate)}d overdue
                     </p>
                   ) : showDates ? (
-                    <p className="font-mono text-micro text-dim uppercase tracking-widest mt-0.5">
+                    <p className="t-label mt-0.5">
                       {fmtDate(todo.scheduledDate)}
                     </p>
                   ) : null}

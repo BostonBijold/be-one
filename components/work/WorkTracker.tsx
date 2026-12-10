@@ -62,7 +62,7 @@ export default function WorkTracker() {
   // the other. The 1fr rows center the left column: they only take what's left
   // once Today's list has room, and a long list shrinks to fit and scrolls.
   return (
-    <div className="mx-auto w-full min-h-full flex flex-col justify-center max-w-mobile md:max-w-3xl lg:max-w-6xl lg:h-full px-4 md:px-6 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] lg:pb-6 lg:grid lg:justify-normal lg:grid-cols-[minmax(340px,2fr)_minmax(0,3fr)] lg:grid-rows-[1fr_auto_minmax(200px,auto)_1fr] lg:gap-x-10">
+    <div className="mx-auto w-full min-h-full flex flex-col justify-center max-w-mobile md:max-w-3xl lg:max-w-6xl lg:h-full px-4 md:px-6 pt-[calc(3.5rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] lg:pb-6 lg:grid lg:justify-normal lg:grid-cols-[minmax(340px,2fr)_minmax(0,3fr)] lg:grid-rows-[1fr_auto_minmax(200px,auto)_1fr] lg:gap-x-10">
       <section className="md:grid md:grid-cols-[auto_minmax(0,1fr)] md:gap-x-8 lg:block lg:col-start-1 lg:row-start-2">
         <h1 className="sr-only font-heading">Current Session</h1>
         <p
@@ -97,7 +97,7 @@ export default function WorkTracker() {
             </p>
           )}
           {tracker.loading ? (
-            <p className="text-center font-mono text-sm text-muted">Loading…</p>
+            <p className="text-center font-body text-sm text-muted">Loading…</p>
           ) : (
             <CategoryGrid
               categories={allCategories}

@@ -22,6 +22,7 @@ export async function PATCH(
     name?: string;
     targetDate?: string | null;
     complete?: boolean;
+    move?: "up" | "down"; // swap with the neighbouring milestone
   };
 
   await connectDB();
@@ -32,13 +33,27 @@ export async function PATCH(
   if (!milestone) return NextResponse.json({ error: "Milestone not found" }, { status: 404 });
 
   if (body.name !== undefined) milestone.name = body.name.trim();
-  if (body.targetDate !== undefined)
-    milestone.targetDate = body.targetDate ? new Date(body.targetDate) : null;
+  // Keep YYYY-MM-DD as a plain string (schema field is a String — see models/Goal.ts)
+  if (body.targetDate !== undefined) milestone.targetDate = body.targetDate || null;
 
   // Allow manual complete toggle only when milestone has no tasks
   if (body.complete !== undefined && milestone.tasks.length === 0) {
     milestone.complete = body.complete;
     milestone.completedAt = body.complete ? new Date() : null;
+  }
+
+  if (body.move === "up" || body.move === "down") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const list = goal.milestones.map((m: any) => m.toObject());
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const idx = list.findIndex((m: any) => m._id.toString() === params.milestoneId);
+    const swap = body.move === "up" ? idx - 1 : idx + 1;
+    if (swap >= 0 && swap < list.length) {
+      [list[idx], list[swap]] = [list[swap], list[idx]];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      list.forEach((m: any, i: number) => { m.order = i; });
+      goal.set("milestones", list);
+    }
   }
 
   await goal.save();

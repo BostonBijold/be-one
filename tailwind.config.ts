@@ -13,11 +13,12 @@ const config: Config = {
         bg: "#18160f",
         card: "#211f17",
         "card-hover": "#2a2720",
-        // Text — tuned for legibility on bg/card: text ≈12.5:1, muted ≈7:1,
-        // dim ≈4.6:1 (WCAG AA). Keep dim ≥4.5:1 on card; it carries real labels.
+        // Text — contrast on card / card-hover: text ≈13.1 / 11.9, muted ≈8.5 / 7.7,
+        // dim ≈5.5 / 5.0. Readability pass 2 (Dec 2026) lifted dim + muted so the
+        // most common tiers sit well above the WCAG AA floor, not on it.
         text: "#ece5d3",
-        muted: "#b3ab96",
-        dim: "#8e8673",
+        muted: "#c2baa5",
+        dim: "#9d9581",
         // Accents
         olive: "#7a9248",
         "olive-light": "#8aaa55",
@@ -42,9 +43,12 @@ const config: Config = {
         body: ["var(--font-inter)", "sans-serif"],
       },
       fontSize: {
-        // Floor of the type scale — nothing in the UI goes below micro (11px).
-        micro: "11px",
-        caption: "12px",
+        // Type scale, raised one step in readability pass 2 (Dec 2026).
+        // Floor is micro (12px); xs/sm are overridden so every existing class grew.
+        micro: ["12px", { lineHeight: "16px" }],
+        caption: ["13px", { lineHeight: "18px" }],
+        xs: ["13px", { lineHeight: "18px" }],
+        sm: ["15px", { lineHeight: "22px" }],
       },
       borderRadius: {
         // Cards: 12px, Modals: 16px top, Buttons: 8px, Pills: 20px

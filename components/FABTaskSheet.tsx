@@ -125,14 +125,14 @@ export default function FABTaskSheet({ date, onClose, startWithNoGoal }: Props) 
                 </button>
               </div>
 
-              <p className="font-mono text-caption text-dim uppercase tracking-widest px-5 pt-4 pb-2 flex-shrink-0">
+              <p className="t-label px-5 pt-4 pb-2 flex-shrink-0">
                 Or link to a goal
               </p>
               <div className="overflow-y-auto flex-1">
                 {loading ? (
-                  <p className="font-mono text-xs text-dim text-center py-8">Loading…</p>
+                  <p className="font-body text-xs text-dim text-center py-8">Loading…</p>
                 ) : goals.length === 0 ? (
-                  <p className="font-mono text-xs text-dim text-center py-8">No active goals found.</p>
+                  <p className="font-body text-xs text-dim text-center py-8">No active goals found.</p>
                 ) : (
                   <ul className="divide-y divide-border">
                     {goals.map((goal) => (
@@ -176,7 +176,7 @@ export default function FABTaskSheet({ date, onClose, startWithNoGoal }: Props) 
               <div className="overflow-y-auto flex-1 px-5 py-5 space-y-5">
                 {/* Task name */}
                 <div className="space-y-1.5">
-                  <label className="font-mono text-caption text-dim uppercase tracking-widest">
+                  <label className="t-label">
                     Task name
                   </label>
                   <input
@@ -191,7 +191,7 @@ export default function FABTaskSheet({ date, onClose, startWithNoGoal }: Props) 
 
                 {/* Scheduled date */}
                 <div className="space-y-1.5">
-                  <label className="font-mono text-caption text-dim uppercase tracking-widest">
+                  <label className="t-label">
                     Scheduled date
                   </label>
                   <input
@@ -205,7 +205,7 @@ export default function FABTaskSheet({ date, onClose, startWithNoGoal }: Props) 
 
                 {/* Estimated minutes */}
                 <div className="space-y-1.5">
-                  <label className="font-mono text-caption text-dim uppercase tracking-widest">
+                  <label className="t-label">
                     Estimated minutes <span className="text-dim normal-case font-body">(optional)</span>
                   </label>
                   <input
@@ -219,7 +219,7 @@ export default function FABTaskSheet({ date, onClose, startWithNoGoal }: Props) 
                 </div>
 
                 {error && (
-                  <p className="font-mono text-xs text-burgundy-light">{error}</p>
+                  <p className="font-body text-xs text-burgundy-light">{error}</p>
                 )}
               </div>
 

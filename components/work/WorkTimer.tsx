@@ -74,7 +74,7 @@ export default function WorkTimer({
         >
           {isOver && targetSeconds !== null ? formatOver(elapsed - targetSeconds) : formatClock(elapsed)}
         </span>
-        <span className="font-mono text-xs text-muted mt-1">{caption}</span>
+        <span className="font-body text-xs text-muted mt-1">{caption}</span>
       </div>
     </div>
   );

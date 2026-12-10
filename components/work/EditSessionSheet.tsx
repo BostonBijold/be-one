@@ -91,7 +91,7 @@ export default function EditSessionSheet({
         />
       </div>
       {isRunning ? (
-        <p className="font-mono text-sm text-muted">Still running. Stop it to set an end time.</p>
+        <p className="font-body text-sm text-muted">Still running. Stop it to set an end time.</p>
       ) : (
         <div>
           <label htmlFor="work-edit-end" className={workFieldLabelClass}>End</label>

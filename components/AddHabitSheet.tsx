@@ -187,18 +187,18 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
               {/* Results */}
               <div className="overflow-y-auto px-4 pb-8">
                 {loading && (
-                  <p className="text-dim font-mono text-xs text-center py-8">Loading catalog…</p>
+                  <p className="text-dim font-body text-xs text-center py-8">Loading catalog…</p>
                 )}
 
                 {!loading && filtered.length === 0 && (
-                  <p className="text-dim font-mono text-xs text-center py-8">
+                  <p className="text-dim font-body text-xs text-center py-8">
                     No habits match &ldquo;{search}&rdquo;
                   </p>
                 )}
 
                 {Object.entries(byCategory).map(([category, items]) => (
                   <div key={category} className="mb-5">
-                    <p className="font-mono text-caption uppercase tracking-widest text-dim mb-2">
+                    <p className="t-label mb-2">
                       {CATEGORY_LABELS[category] ?? category}
                     </p>
                     <div className="bg-bg rounded-card divide-y divide-border overflow-hidden">
@@ -214,7 +214,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
                           <button
                             onClick={() => handleAddTemplate(t)}
                             disabled={adding === t._id}
-                            className="ml-2 bg-olive/15 hover:bg-olive/30 border border-olive/30 text-olive font-mono text-xs px-3 py-1.5 rounded-pill transition-colors disabled:opacity-50 flex-shrink-0"
+                            className="ml-2 bg-olive/15 hover:bg-olive/30 border border-olive/30 text-olive font-body text-xs px-3 py-1.5 rounded-pill transition-colors disabled:opacity-50 flex-shrink-0"
                           >
                             {adding === t._id ? "…" : "Add"}
                           </button>
@@ -228,21 +228,21 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
           ) : (
             /* Create custom form */
             <div className="px-4 pb-8 overflow-y-auto">
-              <p className="font-mono text-dim text-xs mb-6">
+              <p className="font-body text-dim text-xs mb-6">
                 This habit will be saved to your personal catalog.
               </p>
 
               <div className="space-y-4">
                 {/* Type */}
                 <div>
-                  <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-2">
+                  <label className="t-label block mb-2">
                     Type
                   </label>
                   <div className="flex bg-bg border border-border rounded-card p-0.5">
                     <button
                       type="button"
                       onClick={() => setCustomType("standard")}
-                      className={`flex-1 py-2 rounded-card font-mono text-xs transition-colors ${
+                      className={`flex-1 py-2 rounded-card font-body text-xs transition-colors ${
                         customType === "standard" ? "bg-olive text-bg" : "text-dim"
                       }`}
                     >
@@ -251,7 +251,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
                     <button
                       type="button"
                       onClick={() => setCustomType("stopwatch")}
-                      className={`flex-1 py-2 rounded-card font-mono text-xs transition-colors ${
+                      className={`flex-1 py-2 rounded-card font-body text-xs transition-colors ${
                         customType === "stopwatch" ? "bg-olive text-bg" : "text-dim"
                       }`}
                     >
@@ -260,14 +260,14 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
                     <button
                       type="button"
                       onClick={() => setCustomType("checkbox")}
-                      className={`flex-1 py-2 rounded-card font-mono text-xs transition-colors ${
+                      className={`flex-1 py-2 rounded-card font-body text-xs transition-colors ${
                         customType === "checkbox" ? "bg-olive text-bg" : "text-dim"
                       }`}
                     >
                       ✓ Checkbox
                     </button>
                   </div>
-                  <p className="font-mono text-micro text-dim mt-1.5">
+                  <p className="font-body text-micro text-dim mt-1.5">
                     {customType === "standard"
                       ? "Set a target. Timer counts down. Tracks projected vs actual."
                       : customType === "stopwatch"
@@ -278,7 +278,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
 
                 {/* Icon */}
                 <div>
-                  <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-2">
+                  <label className="t-label block mb-2">
                     Icon
                   </label>
                   <IconPicker selected={customIcon} onSelect={setCustomIcon} />
@@ -286,7 +286,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
 
                 {/* Name */}
                 <div>
-                  <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-2">
+                  <label className="t-label block mb-2">
                     Habit name
                   </label>
                   <input
@@ -301,7 +301,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
                 {/* Time — timed only */}
                 {customType === "standard" && ( // minutes only for countdown
                   <div>
-                    <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-2">
+                    <label className="t-label block mb-2">
                       Target minutes
                     </label>
                     <input
@@ -316,7 +316,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
 
                 {/* Schedule */}
                 <div>
-                  <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-2">
+                  <label className="t-label block mb-2">
                     Days expected
                   </label>
                   <div className="flex gap-1.5">
@@ -325,7 +325,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
                         key={day}
                         type="button"
                         onClick={() => toggleCustomDay(day)}
-                        className={`w-9 h-9 rounded-full font-mono text-xs transition-colors ${
+                        className={`w-9 h-9 rounded-full font-body text-xs transition-colors ${
                           customScheduledDays.includes(day)
                             ? "bg-olive text-bg"
                             : "bg-bg border border-border text-dim"
@@ -346,7 +346,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
                   >
                     <span className="text-left">
                       <span className="font-body text-sm text-text block">Ask each day instead</span>
-                      <span className="font-mono text-micro text-dim">
+                      <span className="font-body text-micro text-dim">
                         &ldquo;Do you need to {customName.trim() || "…"} today?&rdquo; — Yes starts it, No counts as rest
                       </span>
                     </span>
@@ -366,7 +366,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
 
                 {/* Threshold */}
                 <div>
-                  <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-2">
+                  <label className="t-label block mb-2">
                     Counts as a win when done
                   </label>
                   <div className="flex items-center gap-2">
@@ -380,7 +380,7 @@ export default function AddHabitSheet({ groupId, groupName, onAdd, onClose }: Pr
                       max={Math.max(customScheduledDays.length, 1)}
                       className="w-16 bg-bg border border-border rounded-card px-3 py-2.5 font-mono text-sm text-text outline-none focus:border-olive"
                     />
-                    <span className="font-mono text-xs text-dim">
+                    <span className="font-body text-xs text-dim">
                       of {customScheduledDays.length} scheduled day{customScheduledDays.length === 1 ? "" : "s"} this week
                     </span>
                   </div>

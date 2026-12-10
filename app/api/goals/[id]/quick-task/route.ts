@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongoose";
-import GoalModel from "@/models/Goal";
+import GoalModel, { deriveMilestoneComplete } from "@/models/Goal";
 
 export const dynamic = "force-dynamic";
 const DEV_USER_ID = "dev-local-user";
@@ -52,6 +52,8 @@ export async function POST(
     note: null,
   } as never);
 
+  // Adding an open task reopens a previously-complete milestone
+  deriveMilestoneComplete(milestone);
   await goal.save();
   return NextResponse.json({ ok: true }, { status: 201 });
 }

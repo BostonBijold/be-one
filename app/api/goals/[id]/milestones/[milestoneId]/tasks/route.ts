@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongoose";
-import GoalModel, { serializeGoal } from "@/models/Goal";
+import GoalModel, { serializeGoal, deriveMilestoneComplete } from "@/models/Goal";
 
 export const dynamic = "force-dynamic";
 
@@ -46,19 +46,9 @@ export async function POST(
   } as never);
 
   // Milestone complete is derived — update it after task changes
-  deriveComplete(milestone);
+  deriveMilestoneComplete(milestone);
   await goal.save();
 
   const lean = await GoalModel.findById(goal._id).lean();
   return NextResponse.json(serializeGoal(lean!), { status: 201 });
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function deriveComplete(milestone: any) {
-  if (milestone.tasks.length > 0) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const allDone = milestone.tasks.every((t: any) => t.done);
-    milestone.complete = allDone;
-    milestone.completedAt = allDone ? new Date() : null;
-  }
 }

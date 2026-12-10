@@ -34,7 +34,7 @@ export default function TimelineBar({ segments, startLabel, endLabel, title, tot
     <div>
       {(title || totalLabel) && (
         <div className="flex items-baseline justify-between mb-1">
-          <span className="font-mono text-micro uppercase tracking-widest text-dim">{title}</span>
+          <span className="t-label">{title}</span>
           <span className="font-mono text-[13px] text-text">{totalLabel}</span>
         </div>
       )}

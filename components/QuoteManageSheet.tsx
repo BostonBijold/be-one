@@ -98,7 +98,7 @@ function QuoteForm({
         onChange={(e) => setGenre(e.target.value)}
         placeholder="Genre (stoic, movie, videogame…)"
         list="quote-genre-options"
-        className="w-full bg-card border border-border rounded-card px-3 py-2 font-mono text-xs text-muted outline-none focus:border-gold"
+        className="w-full bg-card border border-border rounded-card px-3 py-2 font-body text-xs text-muted outline-none focus:border-gold"
       />
       <datalist id="quote-genre-options">
         {genreOptions.map((g) => <option key={g} value={g} />)}
@@ -107,7 +107,7 @@ function QuoteForm({
         <select
           value={virtue}
           onChange={(e) => setVirtue(e.target.value)}
-          className="flex-1 bg-card border border-border rounded-card px-3 py-2 font-mono text-xs text-muted outline-none focus:border-gold"
+          className="flex-1 bg-card border border-border rounded-card px-3 py-2 font-body text-xs text-muted outline-none focus:border-gold"
         >
           <option value="">No virtue</option>
           {virtueOptions.map((v) => (
@@ -127,18 +127,18 @@ function QuoteForm({
         placeholder="Source (book/speech, optional)"
         className="w-full bg-card border border-border rounded-card px-3 py-2 font-body text-sm text-text outline-none focus:border-gold"
       />
-      {error && <p className="font-mono text-caption text-burgundy-light">{error}</p>}
+      {error && <p className="font-body text-caption text-burgundy-light">{error}</p>}
       <div className="flex gap-2">
         <button
           onClick={submit}
           disabled={saving || !text.trim() || !author.trim() || !genre.trim()}
-          className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-mono text-xs px-3 py-1.5 rounded-pill min-h-[32px] disabled:opacity-50"
+          className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-body text-xs px-3 py-1.5 rounded-pill min-h-[32px] disabled:opacity-50"
         >
           <Check size={13} /> {saving ? "Saving…" : "Save"}
         </button>
         <button
           onClick={onCancel}
-          className="font-mono text-xs text-dim px-3 py-1.5 rounded-pill border border-border min-h-[32px]"
+          className="font-body text-xs text-muted px-3 py-1.5 rounded-pill border border-border min-h-[32px]"
         >
           Cancel
         </button>
@@ -169,17 +169,17 @@ function QuoteListRow({
             &ldquo;{truncate(quote.text, 90)}&rdquo;
           </p>
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-            <span className="font-mono text-caption text-dim">— {quote.author}</span>
-            <span className="font-mono text-micro text-dim bg-bg border border-border px-1.5 py-0.5 rounded-pill">
+            <span className="font-body text-caption text-dim">— {quote.author}</span>
+            <span className="font-body text-micro text-dim bg-bg border border-border px-1.5 py-0.5 rounded-pill">
               {quote.genre}
             </span>
             {quote.virtue && (
-              <span className="font-mono text-micro text-gold bg-gold/10 border border-gold/30 px-1.5 py-0.5 rounded-pill">
+              <span className="font-body text-micro text-gold bg-gold/10 border border-gold/30 px-1.5 py-0.5 rounded-pill">
                 {quote.virtue}{quote.virtueDayIndex ? ` · day ${quote.virtueDayIndex}` : ""}
               </span>
             )}
             {!quote.isActive && (
-              <span className="font-mono text-micro text-tobacco bg-tobacco/10 border border-tobacco/30 px-1.5 py-0.5 rounded-pill">
+              <span className="font-body text-micro text-tobacco bg-tobacco/10 border border-tobacco/30 px-1.5 py-0.5 rounded-pill">
                 Inactive
               </span>
             )}
@@ -237,14 +237,14 @@ function VirtueGrid({
 
   return (
     <div>
-      <p className="font-mono text-caption text-dim mb-3">
+      <p className="font-body text-caption text-dim mb-3">
         {pool.length} active quote{pool.length === 1 ? "" : "s"} in the pool for {virtue.name}.
         Unpinned slots draw one at random from this pool each day.
       </p>
       <div className="space-y-3">
         {Array.from({ length: OCCURRENCE_COUNT }).map((_, occ) => (
           <div key={occ}>
-            <p className="font-mono text-micro uppercase tracking-widest text-dim mb-1.5">
+            <p className="t-label mb-1.5">
               Occurrence {occ + 1}
             </p>
             <div className="grid grid-cols-7 gap-1.5">
@@ -269,7 +269,7 @@ function VirtueGrid({
                     </button>
                     {isOpen && (
                       <div className="absolute z-10 top-full left-0 mt-1 w-56 bg-card border border-border rounded-card p-2 shadow-lg">
-                        <p className="font-mono text-micro text-dim mb-1.5">
+                        <p className="font-body text-micro text-dim mb-1.5">
                           Pin a quote to day {idx}
                           {pinned && ` (currently: "${truncate(pinned.text, 40)}")`}
                         </p>
@@ -416,7 +416,7 @@ export default function QuoteManageSheet({ onClose }: Props) {
             <select
               value={filterVirtue}
               onChange={(e) => { setFilterVirtue(e.target.value); setView("list"); }}
-              className="flex-1 bg-bg border border-border rounded-card px-3 py-2 font-mono text-xs text-text outline-none focus:border-gold"
+              className="flex-1 bg-bg border border-border rounded-card px-3 py-2 font-body text-xs text-text outline-none focus:border-gold"
             >
               <option value="">All virtues / no virtue</option>
               {virtueOptions.map((v) => (
@@ -426,7 +426,7 @@ export default function QuoteManageSheet({ onClose }: Props) {
             {selectedVirtueOption && (
               <button
                 onClick={() => setView((v) => (v === "grid" ? "list" : "grid"))}
-                className="flex items-center gap-1 font-mono text-caption text-dim hover:text-text px-2.5 py-2 rounded-pill border border-border flex-shrink-0"
+                className="flex items-center gap-1 font-body text-caption text-muted hover:text-text px-2.5 py-2 rounded-pill border border-border flex-shrink-0"
               >
                 {view === "grid" ? <ListIcon size={14} /> : <Grid3x3 size={14} />}
                 {view === "grid" ? "List" : "Grid"}
@@ -441,7 +441,7 @@ export default function QuoteManageSheet({ onClose }: Props) {
               {!adding && (
                 <button
                   onClick={() => setAdding(true)}
-                  className="w-full mb-4 flex items-center justify-center gap-1.5 font-mono text-xs text-gold border border-dashed border-gold/40 rounded-card py-3 hover:bg-gold/5"
+                  className="w-full mb-4 flex items-center justify-center gap-1.5 font-body text-xs text-gold border border-dashed border-gold/40 rounded-card py-3 hover:bg-gold/5"
                 >
                   <Plus size={15} /> Add Quote
                 </button>
@@ -459,9 +459,9 @@ export default function QuoteManageSheet({ onClose }: Props) {
               )}
 
               {loading ? (
-                <p className="font-mono text-xs text-dim text-center py-8">Loading…</p>
+                <p className="font-body text-xs text-dim text-center py-8">Loading…</p>
               ) : visibleQuotes.length === 0 ? (
-                <p className="font-mono text-xs text-dim text-center py-8">No quotes yet.</p>
+                <p className="font-body text-xs text-dim text-center py-8">No quotes yet.</p>
               ) : (
                 <div className="rounded-card overflow-hidden divide-y divide-border border border-border">
                   {visibleQuotes.map((q) => (

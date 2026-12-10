@@ -51,7 +51,7 @@ export default function EditTodoSheet({ todo, onSave, onDelete, onClose }: Props
 
           <div className="overflow-y-auto flex-1 px-5 py-5 space-y-5">
             <div className="space-y-1.5">
-              <label className="font-mono text-caption text-dim uppercase tracking-widest">
+              <label className="t-label">
                 Task name
               </label>
               <input
@@ -65,7 +65,7 @@ export default function EditTodoSheet({ todo, onSave, onDelete, onClose }: Props
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-mono text-caption text-dim uppercase tracking-widest">
+              <label className="t-label">
                 Scheduled date
               </label>
               <input
@@ -78,7 +78,7 @@ export default function EditTodoSheet({ todo, onSave, onDelete, onClose }: Props
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-mono text-caption text-dim uppercase tracking-widest">
+              <label className="t-label">
                 Estimated minutes <span className="text-dim normal-case font-body">(optional)</span>
               </label>
               <input
@@ -91,7 +91,7 @@ export default function EditTodoSheet({ todo, onSave, onDelete, onClose }: Props
               />
             </div>
 
-            {error && <p className="font-mono text-xs text-burgundy-light">{error}</p>}
+            {error && <p className="font-body text-xs text-burgundy-light">{error}</p>}
           </div>
 
           <div className="px-5 pb-5 pt-1 flex-shrink-0 flex gap-2">

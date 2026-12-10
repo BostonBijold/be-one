@@ -42,15 +42,13 @@ any task exists anywhere       → tasks-done / tasks-total, flattened across ev
 
 The "flattened across every milestone" detail matters: a goal with milestone A (2/2 tasks done) and milestone B (0/3 tasks done) reads as 2/5 = 40% overall — not an average of two 100%/0% milestones. `GoalDetailView`'s manual progress slider only appears when the goal has **zero** milestones and **zero** tasks — i.e. only when `progressPct` is actually the value in effect, consistent with the derivation order above.
 
-`milestone.complete` is derived too, but **write-time-derived and persisted**, not recomputed at read time: a `deriveComplete(milestone)` helper (independently duplicated in the task `POST` and task `PATCH`/`DELETE` routes — not shared) sets `complete = tasks.every(t => t.done)` and stamps/clears `completedAt` after every task mutation. The one documented exception — manually toggling `complete` is allowed only when a milestone has **zero** tasks — is enforced both server-side (`PATCH /api/goals/[id]/milestones/[milestoneId]`) and client-side (`GoalDetailView`'s `MilestoneCard`, whose checkbox is only interactive when `tasks.length === 0`).
+`milestone.complete` is derived too, but **write-time-derived and persisted**, not recomputed at read time. One shared helper, `deriveMilestoneComplete(milestone)` (`models/Goal.ts`), runs after every task mutation (task `POST`/`PATCH`/`DELETE`, task moves, and `quick-task`). It sets `complete = tasks.length > 0 && tasks.every(t => t.done)`. It stamps `completedAt` only when the milestone newly becomes complete and clears it otherwise. A milestone left with zero tasks (its last task was deleted or moved away) resets to incomplete. The one documented exception — manually toggling `complete` is allowed only when a milestone has **zero** tasks — is enforced both server-side (`PATCH /api/goals/[id]/milestones/[milestoneId]`) and client-side (`GoalDetailView`'s `MilestoneCard`, whose checkbox is only interactive when `tasks.length === 0`).
 
-> ⚠️ **Known issue**: `deriveComplete`'s recompute is guarded by `if (tasks.length > 0)` — so deleting a milestone's *last remaining task* leaves `complete` stuck at whatever it was before (`true`, if the milestone had just finished) even though it now has zero tasks. `computeProgress()`'s milestones-ratio fallback would then silently overcount that milestone as done.
+## Outcome logging
 
-> ⚠️ **Known issue**: `POST /api/goals/[id]/quick-task` (see below) never calls `deriveComplete` at all — adding a task to an already-complete `"General"` milestone through the quick-add flow doesn't reopen it.
+`outcomeMetric` (label/target/unit) is set at creation via `AddGoalSheet`'s optional toggle, and can be changed or removed later in `EditGoalSheet`. Removing it hides the card but keeps `outcomeLog`.
 
-## Outcome logging — schema-only, no way to write to it yet
-
-`outcomeMetric` can only ever be set once, at goal creation, via `AddGoalSheet`'s optional toggle (label/target/unit) — no UI ever edits it afterward, and `PATCH /api/goals/[id]` accepts it in its body type but nothing sends it post-creation. `outcomeLog` is worse: **no API route writes to it at all** — it will stay `[]` forever for every goal created through the app today. `GoalDetailView`'s outcome card only ever *reads* the last entry (`outcomeLog[outcomeLog.length - 1].value`) next to the target, showing `—` since the array is always empty. This isn't a partial feature with a UI gap on top of working data — it's schema-only with a dead-end display; there is currently no periodic-check-in flow at all.
+Check-ins go through `POST /api/goals/[id]/outcome` (`{ value, date, note? }`). The server keeps `outcomeLog` sorted by date, so the last entry is always the latest reading. `GoalDetailView`'s `OutcomeCard` shows that latest value next to the target. A "+ Log" button opens an inline value/date/note form (date defaults to today, can't be in the future). Below it are the 5 most recent check-ins, each with a delete (✕, confirm) that calls `DELETE /api/goals/[id]/outcome?entryId=…`. No chart yet: the line chart with a target reference line from CLAUDE.md is still unbuilt.
 
 ## `/goals` — list + the Upcoming To-Dos backlog
 
@@ -64,9 +62,15 @@ Below the goal list, this page also renders **"Upcoming To-Dos"** — every stan
 
 `app/(app)/goals/[id]/page.tsx` loads the goal **server-side** (`GoalModel.findOne({_id, userId}).lean()`, `.catch(() => null)` so a malformed id renders a clean `notFound()` instead of a 500) and passes `serializeGoal(goal)` straight into `GoalDetailView` as `initialGoal`.
 
-Shows: click-to-edit name; a status dropdown (plain `PATCH`, no confirmation or side effects like auto-archiving on any transition); progress bar + percentage, with the manual slider surfacing only when it's the active progress source (see above); description as read-only text (the API accepts a `description` PATCH, but no inline-edit UI ever sends one); an outcome-metric card (read-only display, see above); and the milestone list — each `MilestoneCard` supports expand/collapse, inline rename, delete-with-confirm, a task-gated completion checkbox, and an inline `AddTaskForm` with an optional schedule date. Task rows are a checkbox + strikethrough-on-done + a hover-reveal delete button.
+Shows: click-to-edit name; a status dropdown (plain `PATCH`, no confirmation or side effects like auto-archiving on any transition); a target-date chip ("Due …", "Overdue · …" in tobacco for an active goal past its date, or "+ Target date"); progress bar + percentage, with the manual slider surfacing only when it's the active progress source (see above); the description (or "+ Add description"); the `OutcomeCard` (see above); and the milestone list.
 
-The back button + goal name sit in a `position: sticky; top: 0` bar (not the shared `Header.tsx` — this page doesn't render that; the sticky bar is its own thing, but reuses the same full-bleed-`bg-bg`-with-centered-inner-content structure and `env(safe-area-inset-top)` handling) so they stay pinned above the scrolling milestone list; click-to-edit still works from inside it. The same bar carries an eye-icon toggle that client-side-filters `goal.milestones` down to `!complete` when on (`hideCompleted` component state — session-only, resets on reload, no new API param). If every milestone gets filtered out this way, a "show them" link replaces the normal empty-state copy so the list is never just silently blank. Note the [known `deriveComplete` staleness issue](#progress-lowest-available-unit-wins) above: a milestone whose last task was just deleted can read `complete: true` (and so get hidden by this toggle) despite having zero tasks — pre-existing, not something this toggle introduces.
+**Editing the goal**: a pencil in the sticky bar opens `EditGoalSheet` (`components/EditGoalSheet.tsx`). The target-date chip and the description open it too. It edits name, description, target date (clearable) and outcome metric (add/change/remove), and has a **Delete goal** button (`confirm()`, then hard `DELETE`, then back to `/goals`).
+
+**Milestones**: each `MilestoneCard` header shows a task-gated completion checkbox, the name, a `done/total` + target-date line ("Overdue" in tobacco when past due and not complete), an edit pencil and expand/collapse. The pencil swaps the header for an edit form: name, target date (clearable), ▲/▼ reorder (`move` PATCH, disabled at either end), delete-with-confirm, Cancel/Save. Reorder and delete live only in edit mode to keep the header uncluttered. Below sits the inline `AddTaskForm` with an optional schedule date.
+
+**Tasks**: each row is a checkbox (44px hit area) plus a tappable body showing the name (strikethrough when done), a `date · estimate` meta line, and the note (2 lines max). Tapping the body opens `EditGoalTaskSheet` (`components/EditGoalTaskSheet.tsx`): name, milestone picker (moves the task; shown only when the goal has 2+ milestones), scheduled date (clearable), estimated minutes, note, and delete. The old hover-reveal delete button is gone because it was invisible on touch screens.
+
+The back button + goal name sit in a `position: sticky; top: 0` bar (not the shared `Header.tsx` — this page doesn't render that; the sticky bar is its own thing, but reuses the same full-bleed-`bg-bg`-with-centered-inner-content structure and `env(safe-area-inset-top)` handling) so they stay pinned above the scrolling milestone list; click-to-edit still works from inside it. The same bar carries an eye-icon toggle that client-side-filters `goal.milestones` down to `!complete` when on (`hideCompleted` component state — session-only, resets on reload, no new API param). If every milestone gets filtered out this way, a "show them" link replaces the normal empty-state copy so the list is never just silently blank. 
 
 ## Habit-goal linking — not built yet
 
@@ -82,18 +86,21 @@ Full request/response documentation lives in [`api/goals-api.md`](../api/goals-a
 
 ## Files
 
-- `models/Goal.ts` — schema, `computeProgress()`, `serializeGoal()`.
+- `models/Goal.ts` — schema, `computeProgress()`, `deriveMilestoneComplete()`, `serializeGoal()`.
 - `app/api/goals/route.ts` — `GET` (list, status-sorted) / `POST` (create).
 - `app/api/goals/[id]/route.ts` — `GET` / `PATCH` / `DELETE` (hard delete).
 - `app/api/goals/[id]/milestones/route.ts` — `POST` (add milestone).
-- `app/api/goals/[id]/milestones/[milestoneId]/route.ts` — `PATCH` (rename/reschedule/manual-complete-when-no-tasks) / `DELETE` (hard delete, cascades its tasks).
-- `app/api/goals/[id]/milestones/[milestoneId]/tasks/route.ts` — `POST` (add task) + its own `deriveComplete`.
-- `app/api/goals/[id]/milestones/[milestoneId]/tasks/[taskId]/route.ts` — `PATCH` (toggle/edit) / `DELETE`, + a second, independent copy of `deriveComplete`.
+- `app/api/goals/[id]/outcome/route.ts` — `POST` (log check-in) / `DELETE ?entryId=` (remove one).
+- `app/api/goals/[id]/milestones/[milestoneId]/route.ts` — `PATCH` (rename/reschedule/reorder/manual-complete-when-no-tasks) / `DELETE` (hard delete, cascades its tasks).
+- `app/api/goals/[id]/milestones/[milestoneId]/tasks/route.ts` — `POST` (add task).
+- `app/api/goals/[id]/milestones/[milestoneId]/tasks/[taskId]/route.ts` — `PATCH` (toggle/edit/move to another milestone) / `DELETE`.
 - `app/api/goals/[id]/quick-task/route.ts` — adds a task to an auto-created/reused `"General"` milestone, skipping milestone selection; the goal-side destination for `FABTaskSheet`'s shared add-task flow.
 - `app/(app)/goals/page.tsx` — thin server shell; goal list itself is client-fetched.
 - `app/(app)/goals/[id]/page.tsx` — server-loads one goal, passes it to `GoalDetailView`.
 - `components/GoalsView.tsx` — goal list (Active/Other), `AddGoalSheet`, and the embedded Upcoming To-Dos backlog.
-- `components/GoalDetailView.tsx` — full detail page.
+- `components/GoalDetailView.tsx` — full detail page (`TaskRow`, `MilestoneCard`, `OutcomeCard`).
+- `components/EditGoalSheet.tsx` — edit goal fields / delete goal.
+- `components/EditGoalTaskSheet.tsx` — edit / move / delete a goal task.
 - `components/FABTaskSheet.tsx` — the shared creation entry point for both goal tasks and standalone todos (see [todos.md](todos.md) for the todo side of this branch).
 
 ## Depends on

@@ -136,6 +136,24 @@ export function computeProgress(goal: LeanGoal): number {
   return Math.round((complete / milestones.length) * 100);
 }
 
+// Re-derive milestone.complete after any task mutation (add/toggle/delete/move).
+// With tasks: complete = every task done. With zero tasks left (last one deleted or
+// moved away): reset to incomplete — the milestone is manually toggleable again.
+// completedAt is kept if it was already complete, so edits don't restamp it.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function deriveMilestoneComplete(milestone: any) {
+  const tasks = milestone.tasks ?? [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const allDone = tasks.length > 0 && tasks.every((t: any) => t.done);
+  if (allDone) {
+    if (!milestone.complete || !milestone.completedAt) milestone.completedAt = new Date();
+    milestone.complete = true;
+  } else {
+    milestone.complete = false;
+    milestone.completedAt = null;
+  }
+}
+
 // Serialize a lean Mongoose document to a plain JSON-safe object
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function serializeGoal(g: any) {

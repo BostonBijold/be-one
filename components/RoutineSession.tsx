@@ -595,21 +595,21 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
           <div className="text-center pt-16 pb-10">
             <div className="text-5xl mb-4">🎯</div>
             <h2 className="font-heading text-2xl text-text">{groupName}</h2>
-            <p className="font-mono text-olive text-sm mt-1 tracking-wide">Complete</p>
+            <p className="font-body text-olive text-sm mt-1 tracking-wide">Complete</p>
             <div className="flex justify-center gap-10 mt-8">
               <div>
                 <p className="font-mono text-2xl text-text">{totalActual}m</p>
-                <p className="font-mono text-dim text-caption uppercase tracking-widest mt-1">actual</p>
+                <p className="t-label mt-1">actual</p>
               </div>
               {totalProjected > 0 && (
                 <div>
                   <p className="font-mono text-2xl text-muted">{totalProjected}m</p>
-                  <p className="font-mono text-dim text-caption uppercase tracking-widest mt-1">projected</p>
+                  <p className="t-label mt-1">projected</p>
                 </div>
               )}
               <div>
                 <p className="font-mono text-2xl text-text">{doneCount}/{items.length}</p>
-                <p className="font-mono text-dim text-caption uppercase tracking-widest mt-1">completed</p>
+                <p className="t-label mt-1">completed</p>
               </div>
             </div>
           </div>
@@ -818,7 +818,7 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
             <h2 className="font-heading text-xl text-text leading-tight">{currentItem.name}</h2>
           </div>
           <div className="w-full max-w-[280px] px-4 py-4 rounded-card bg-card border border-border space-y-3">
-            <p className="font-mono text-sm text-muted text-center">Do you need to {currentItem.name} today?</p>
+            <p className="font-body text-sm text-muted text-center">Do you need to {currentItem.name} today?</p>
             <div className="flex gap-2">
               <button
                 onClick={() => setConditionalDecided(true)}
@@ -828,7 +828,7 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
               </button>
               <button
                 onClick={handleNotApplicable}
-                className="flex-1 border border-dim/40 hover:border-dim text-dim py-3 rounded-card text-sm font-body transition-colors min-h-[44px]"
+                className="flex-1 border border-dim/40 hover:border-dim text-muted py-3 rounded-card text-sm font-body transition-colors min-h-[44px]"
               >
                 No
               </button>
@@ -847,16 +847,16 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
             <p className="font-mono text-dim text-xs mt-1">{currentItem.projectedMinutes}m target</p>
           )}
           {isStopwatch && (
-            <p className="font-mono text-dim text-xs mt-1">stopwatch · no target</p>
+            <p className="font-body text-dim text-xs mt-1">stopwatch · no target</p>
           )}
           {isCheckbox && (
-            <p className="font-mono text-dim text-xs mt-1">mark when done</p>
+            <p className="font-body text-dim text-xs mt-1">mark when done</p>
           )}
           {isVirtueCheckin && (
-            <p className="font-mono text-dim text-xs mt-1">daily virtue check-in</p>
+            <p className="font-body text-dim text-xs mt-1">daily virtue check-in</p>
           )}
           {(isWeeklyReview || isRoutineReview) && (
-            <p className="font-mono text-dim text-xs mt-1">
+            <p className="font-body text-dim text-xs mt-1">
               {specialAvailableToday ? (isWeeklyReview ? "weekly review" : "routine review") : "Sunday habit"}
             </p>
           )}
@@ -890,7 +890,7 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
                 <span className="font-mono text-3xl font-semibold leading-none" style={{ color: isOver ? "#cf6a5f" : "#ece5d3" }}>
                   {countdownDisplay}
                 </span>
-                <span className="font-mono text-caption text-dim mt-1">{isOver ? "over" : "remaining"}</span>
+                <span className="font-body text-caption text-dim mt-1">{isOver ? "over" : "remaining"}</span>
               </div>
             </div>
           </div>
@@ -924,7 +924,7 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
                 <span className="font-mono text-3xl font-semibold leading-none text-text">
                   {fmtMins(elapsed)}
                 </span>
-                <span className="font-mono text-caption text-dim mt-1">elapsed</span>
+                <span className="font-body text-caption text-dim mt-1">elapsed</span>
               </div>
             </div>
           </div>
@@ -963,7 +963,7 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
             </button>
           ) : (
             <div className="px-4 py-3 rounded-card bg-bg border border-border">
-              <p className="font-mono text-xs text-dim">Sunday habit — skip or rest for today</p>
+              <p className="font-body text-xs text-dim">Sunday habit — skip or rest for today</p>
             </div>
           )}
         </div>
@@ -1012,7 +1012,7 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
       {/* Habit list */}
       <div className="flex-1 overflow-y-auto px-4 pt-3 pb-4">
         {jumpNotice && (
-          <p className="font-mono text-caption text-burgundy-light text-center mb-2">{jumpNotice}</p>
+          <p className="font-body text-caption text-burgundy-light text-center mb-2">{jumpNotice}</p>
         )}
         <div className="space-y-1">
           {items.map((item, i) => {
@@ -1075,13 +1075,13 @@ export default function RoutineSession({ groupId, groupName, groupStartTime = nu
                   </span>
                 )}
                 {isPausedElsewhere && (
-                  <span className="font-mono text-amber text-micro flex-shrink-0">paused</span>
+                  <span className="font-body text-amber text-micro flex-shrink-0">paused</span>
                 )}
                 {isRunningElsewhere && (
-                  <span className="font-mono text-amber text-micro flex-shrink-0">running</span>
+                  <span className="font-body text-amber text-micro flex-shrink-0">running</span>
                 )}
                 {isCurrent && !log && <ChevronRight size={16} className="text-olive flex-shrink-0" />}
-                {canJump && <span className="font-mono text-dim text-micro flex-shrink-0">jump</span>}
+                {canJump && <span className="font-body text-dim text-micro flex-shrink-0">jump</span>}
               </div>
             );
           })}

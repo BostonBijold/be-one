@@ -71,7 +71,7 @@ export default function VirtueWalkthroughModal({ onClose }: Props) {
           {/* Header row */}
           <div className="flex items-start justify-between px-5 pt-2 pb-4 flex-shrink-0">
             <div>
-              <p className="font-mono text-caption uppercase tracking-widest text-gold mb-1">
+              <p className="t-label text-gold mb-1">
                 Virtue System
               </p>
               <h2 className="font-heading text-xl text-text leading-snug">

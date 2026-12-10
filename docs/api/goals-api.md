@@ -12,7 +12,7 @@ Returns every goal for the user, sorted `createdAt: -1` then re-sorted by status
 
 ## `POST /api/goals`
 
-Request body: `{ name, description?, targetDate?, outcomeMetric? }`. `400` if `name` is missing/blank. Creates with `status: "active"`, `progressPct: 0`. This is the **only** place `outcomeMetric` can ever be set — no later `PATCH` call in the actual UI ever sends it, even though the route below technically accepts it. Response: `201` + serialized goal.
+Request body: `{ name, description?, targetDate?, outcomeMetric? }`. `400` if `name` is missing/blank. Creates with `status: "active"`, `progressPct: 0`. `outcomeMetric` can also be changed or removed later via `PATCH` (sent by `EditGoalSheet`). Response: `201` + serialized goal.
 
 ## `GET /api/goals/[id]`
 
@@ -20,11 +20,19 @@ Single goal, scoped to the user. `404` if not found.
 
 ## `PATCH /api/goals/[id]`
 
-Request body: any subset of `{ name, description, status, targetDate, progressPct, outcomeMetric }`. `progressPct` is clamped to `[0, 100]`. **`status` is not validated against the enum before writing** — any string is passed straight into the `$set`; Mongoose's own schema-level enum validation is the only backstop. **No route ever writes to `outcomeLog`** — there is no periodic-check-in endpoint at all yet (see [goals.md](../features/goals.md#outcome-logging--schema-only-no-way-to-write-to-it-yet)). Response: serialized goal.
+Request body: any subset of `{ name, description, status, targetDate, progressPct, outcomeMetric }`. `progressPct` is clamped to `[0, 100]`. **`status` is not validated against the enum before writing** — any string is passed straight into the `$set`; Mongoose's own schema-level enum validation is the only backstop. `outcomeMetric: null` removes the metric (existing `outcomeLog` entries are kept). `EditGoalSheet` sends `name`, `description`, `targetDate` (`null` to clear) and `outcomeMetric` together. Response: serialized goal.
 
 ## `DELETE /api/goals/[id]`
 
-**Hard delete** (`GoalModel.deleteOne`) — unlike `RoutineItem`'s soft-delete convention elsewhere in this app, this permanently removes the goal and everything nested in it (milestones, tasks, outcome log). No undo.
+**Hard delete** (`GoalModel.deleteOne`) — unlike `RoutineItem`'s soft-delete convention elsewhere in this app, this permanently removes the goal and everything nested in it (milestones, tasks, outcome log). No undo. Sent by `EditGoalSheet`'s delete button (after a `confirm()`).
+
+## `POST /api/goals/[id]/outcome`
+
+Request body: `{ value: number, date: "YYYY-MM-DD", note? }`. `400` if `value` isn't a finite number or `date` isn't `YYYY-MM-DD`. Pushes onto `outcomeLog`, then re-sorts the array by `date` ascending, so `outcomeLog[last]` is always the latest reading, even for a back-dated entry. Response: `201` + serialized goal.
+
+## `DELETE /api/goals/[id]/outcome?entryId=…`
+
+Removes one check-in (`400` without `entryId`). Response: serialized goal.
 
 ## `POST /api/goals/[id]/milestones`
 
@@ -32,9 +40,7 @@ Request body: `{ name, targetDate? }`. Appended at `order: milestones.length`, `
 
 ## `PATCH /api/goals/[id]/milestones/[milestoneId]`
 
-Request body: any subset of `{ name, targetDate, complete }`. `complete` is only honored when the milestone currently has zero tasks (see [goals.md](../features/goals.md#progress-lowest-available-unit-wins)) — sent for a milestone with tasks, it's silently ignored.
-
-> ⚠️ **Known issue**: `targetDate` is written as `new Date(body.targetDate)` here, even though the schema field is a plain `YYYY-MM-DD` string — inconsistent with `PATCH /api/goals/[id]`'s `targetDate` handling (which correctly keeps it a string) and with `models/Goal.ts`'s own comment explaining why the top-level `targetDate` is deliberately never a `Date`. Scoped to milestones only.
+Request body: any subset of `{ name, targetDate, complete, move }`. `targetDate` is stored as the plain `YYYY-MM-DD` string (`null`/`""` clears it). This was fixed in Dec 2026: it used to be written as `new Date(...)` into the String field, which rendered as "Invalid Date". `complete` is only honored when the milestone currently has zero tasks (see [goals.md](../features/goals.md#progress-lowest-available-unit-wins)) — sent for a milestone with tasks, it's silently ignored. `move: "up" | "down"` swaps the milestone with its neighbour in the array and renumbers every milestone's `order` to its array index. A move past either end does nothing.
 
 ## `DELETE /api/goals/[id]/milestones/[milestoneId]`
 
@@ -42,23 +48,23 @@ Request body: any subset of `{ name, targetDate, complete }`. `complete` is only
 
 ## `POST /api/goals/[id]/milestones/[milestoneId]/tasks`
 
-Request body: `{ name, scheduledDate?, scheduledTime?, estimatedMinutes?, note? }`. Recomputes and persists `deriveComplete` on the parent milestone after pushing (a task is never added pre-marked done, so this normally just confirms the milestone stays incomplete).
+Request body: `{ name, scheduledDate?, scheduledTime?, estimatedMinutes?, note? }`. Recomputes and persists `deriveMilestoneComplete` (shared helper in `models/Goal.ts`) on the parent milestone after pushing (a task is never added pre-marked done, so this normally just confirms the milestone stays incomplete).
 
 ## `PATCH /api/goals/[id]/milestones/[milestoneId]/tasks/[taskId]`
 
-Request body: any subset of `{ done, name, scheduledDate, scheduledTime, estimatedMinutes, note }`. Setting `done` recomputes `deriveComplete` on the parent milestone afterward — this is how completing every task in a milestone flips `milestone.complete` to `true`.
+Request body: any subset of `{ done, name, scheduledDate, scheduledTime, estimatedMinutes, note, milestoneId }`. Every PATCH re-runs `deriveMilestoneComplete` on the parent milestone afterward — this is how completing every task in a milestone flips `milestone.complete` to `true`. A `milestoneId` different from the URL's moves the task (with its other edits applied) into that milestone of the same goal (`404` if it doesn't exist), and both milestones are re-derived. Sent by `EditGoalTaskSheet`.
 
 ## `DELETE /api/goals/[id]/milestones/[milestoneId]/tasks/[taskId]`
 
-`milestone.tasks.pull(...)`, then `deriveComplete`.
-
-> ⚠️ **Known issue**: `deriveComplete`'s recompute is guarded by `if (tasks.length > 0)`, so deleting a milestone's *last* task leaves `complete` stuck at its previous value (`true`, if the milestone had just been completed) instead of resetting — `computeProgress()`'s milestones-ratio fallback can then silently overcount that milestone as done with zero tasks in it.
+`milestone.tasks.pull(...)`, then `deriveMilestoneComplete`. Deleting (or moving away) a milestone's last task resets it to incomplete, so it becomes manually toggleable again.
 
 ## `POST /api/goals/[id]/quick-task`
 
 Request body: `{ name, scheduledDate?, estimatedMinutes? }`. Finds-or-creates a milestone literally named `"General"` and pushes the task there — the shortcut for adding a task without picking a milestone first, and the goal-side destination of `FABTaskSheet`'s shared creation flow (see [todos.md](../features/todos.md)).
 
-> ⚠️ **Known issues**: this route never calls `deriveComplete` — adding a task to an already-complete `"General"` milestone doesn't reopen it. It also returns a bare `{ ok: true }` (`201`) rather than `serializeGoal(...)` like every other write route here, so the caller can't get the updated goal back without a separate fetch.
+Calls `deriveMilestoneComplete` after pushing, so adding a task to an already-complete `"General"` milestone reopens it.
+
+> ⚠️ **Known issue**: this route returns a bare `{ ok: true }` (`201`) rather than `serializeGoal(...)` like every other write route here, so the caller can't get the updated goal back without a separate fetch.
 
 ## Consumed by
 

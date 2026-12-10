@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 
 export const workInputClass =
   "w-full px-3 py-2.5 rounded-lg bg-bg border border-border-light font-body text-base text-text placeholder:text-dim focus:outline-none focus:border-olive";
-export const workFieldLabelClass = "block font-mono text-caption uppercase tracking-wider text-muted mb-1.5";
+export const workFieldLabelClass = "t-label block mb-1.5";
 
 // Same bottom-sheet shell as AddHabitSheet, copied rather than shared (R4).
 export default function WorkSheet({

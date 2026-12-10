@@ -39,6 +39,32 @@ body {
   overflow: hidden;
 }
 
+/* ── Type roles (readability pass 2, Dec 2026) ──────────────────────────────
+   Rule: Plex Mono is for numbers only (timers, minutes, %, X/Y counts, scores).
+   Words go in Inter, and headings in Playfair. These live in the components
+   layer so a color utility on the same element (text-gold, text-olive…) wins. */
+@layer components {
+  /* Section eyebrow label: caps for the stencil feel, but Inter with moderate
+     tracking so the words still read. */
+  .t-label {
+    @apply font-body font-semibold text-micro uppercase tracking-[0.08em] text-muted;
+  }
+  /* Secondary info: dates, hints, counts in a sentence. */
+  .t-meta {
+    @apply font-body text-caption text-dim;
+  }
+  /* Numbers that change or get compared: timers, durations, scores. */
+  .t-data {
+    @apply font-mono tabular-nums;
+  }
+}
+
+/* Mono is now numbers-only, so give its digits a fixed width everywhere,
+   which stops timers and counts from jittering as they change. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Safe-area scroll padding for app shell */
 .app-scroll {
   padding-top: calc(4rem + env(safe-area-inset-top));
