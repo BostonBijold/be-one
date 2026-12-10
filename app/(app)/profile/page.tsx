@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongoose";
 import User from "@/models/User";
 import ProfileView from "@/components/ProfileView";
+import { requireWorkUser } from "@/lib/work/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,9 @@ export default async function ProfilePage() {
     hasPassword = !!user?.passwordHash;
   }
 
+  // Same check /work itself uses, so the link only shows to people it will let in.
+  const canUseWork = !!(await requireWorkUser());
+
   return (
     <ProfileView
       name={session?.user?.name ?? "Developer"}
@@ -27,6 +31,7 @@ export default async function ProfilePage() {
       today={today}
       skipAuth={skipAuth ?? false}
       hasPassword={hasPassword}
+      canUseWork={canUseWork}
     />
   );
 }

@@ -141,10 +141,10 @@ export default function WeeklyReviewModal({ date, currentVirtue, virtueCount, on
                 </button>
               ) : null}
               <div className="flex-1 min-w-0">
-                <p className="font-mono text-micro uppercase tracking-widest text-gold mb-1">
+                <p className="t-label text-gold mb-1">
                   Weekly Review
                 </p>
-                <p className="font-mono text-caption text-dim">
+                <p className="font-body text-caption text-dim">
                   {loading ? "…" : `${checkInDays}/7 days checked in`}
                 </p>
               </div>
@@ -169,7 +169,7 @@ export default function WeeklyReviewModal({ date, currentVirtue, virtueCount, on
               currentFocus ? (
                 <VirtueSummary size="lg" eyebrow="This past week's focus" virtue={currentFocus} />
               ) : virtues === null ? (
-                <p className="text-dim font-mono text-xs text-center py-8">Loading…</p>
+                <p className="text-dim font-body text-xs text-center py-8">Loading…</p>
               ) : (
                 <p className="font-body text-sm text-muted py-4">Time to look back on your week.</p>
               )
@@ -179,11 +179,11 @@ export default function WeeklyReviewModal({ date, currentVirtue, virtueCount, on
             {step === "results" && (
               <div className="space-y-4">
                 {loading ? (
-                  <p className="text-dim font-mono text-xs text-center py-8">Loading summary…</p>
+                  <p className="text-dim font-body text-xs text-center py-8">Loading summary…</p>
                 ) : scores.length === 0 ? (
                   <div className="text-center py-8">
                     <p className="font-body text-sm text-muted">No check-ins recorded this week.</p>
-                    <p className="font-mono text-caption text-dim mt-1.5">A fresh week starts Monday.</p>
+                    <p className="font-body text-caption text-dim mt-1.5">A fresh week starts Monday.</p>
                   </div>
                 ) : (
                   <>
@@ -191,14 +191,14 @@ export default function WeeklyReviewModal({ date, currentVirtue, virtueCount, on
                     {strongest && needsWork && strongest.virtueId !== needsWork.virtueId && (
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-olive/10 border border-olive/30 rounded-card px-3 py-3">
-                          <p className="font-mono text-micro uppercase tracking-widest text-olive mb-1">
+                          <p className="t-label text-olive mb-1">
                             Strongest
                           </p>
                           <p className="font-body text-sm text-text font-medium">{strongest.virtueName}</p>
                           <p className="font-mono text-lg text-olive font-bold mt-1">{strongest.pct}%</p>
                         </div>
                         <div className="bg-tobacco/10 border border-tobacco/30 rounded-card px-3 py-3">
-                          <p className="font-mono text-micro uppercase tracking-widest text-tobacco mb-1">
+                          <p className="t-label text-tobacco mb-1">
                             Needs Work
                           </p>
                           <p className="font-body text-sm text-text font-medium">{needsWork.virtueName}</p>
@@ -209,7 +209,7 @@ export default function WeeklyReviewModal({ date, currentVirtue, virtueCount, on
 
                     {/* Virtue score table */}
                     <div>
-                      <p className="font-mono text-micro uppercase tracking-widest text-dim mb-2">
+                      <p className="t-label mb-2">
                         All Virtues
                       </p>
                       <div className="bg-bg rounded-card divide-y divide-border overflow-hidden">
@@ -243,7 +243,7 @@ export default function WeeklyReviewModal({ date, currentVirtue, virtueCount, on
                   virtue={nextVirtue}
                 />
               ) : virtues === null ? (
-                <p className="text-dim font-mono text-xs text-center py-8">Loading…</p>
+                <p className="text-dim font-body text-xs text-center py-8">Loading…</p>
               ) : (
                 <p className="font-body text-sm text-text">Virtue #{nextVirtueOrder} begins Monday</p>
               )

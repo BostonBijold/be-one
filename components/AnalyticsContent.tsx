@@ -112,8 +112,8 @@ function daySegmentStyle(day: DayBreakdown): { background: string; border?: stri
   switch (day.state) {
     case "rest": return { background: "#6390b0" };
     case "missed": return { background: "transparent", border: "1px solid #cf6a5f" };
-    case "unlogged": return { background: "transparent", border: "1px solid #8e8673" };
-    case "pending": return { background: "transparent", border: "1px dashed #8e8673" };
+    case "unlogged": return { background: "transparent", border: "1px solid #9d9581" };
+    case "pending": return { background: "transparent", border: "1px dashed #9d9581" };
     case "not_scheduled": return { background: "#38352a33" };
   }
 }
@@ -221,30 +221,30 @@ function HabitRow({ habit }: { habit: HabitStats }) {
         </div>
         <span className="flex-1 font-body text-sm text-text leading-tight">{habit.name}</span>
         {!isCheckbox && !isStopwatch && (
-          <span className="font-mono text-caption text-dim flex-shrink-0">{habit.projectedMinutes}m proj</span>
+          <span className="font-body tabular-nums text-caption text-dim flex-shrink-0">{habit.projectedMinutes}m proj</span>
         )}
         {isStopwatch && habit.avgActualMins !== null && (
-          <span className="font-mono text-caption text-muted flex-shrink-0">{habit.avgActualMins}m avg</span>
+          <span className="font-body tabular-nums text-caption text-muted flex-shrink-0">{habit.avgActualMins}m avg</span>
         )}
       </div>
 
       <div className="flex items-center gap-3 pl-7 mb-2 flex-wrap">
-        <span className="font-mono text-xs text-olive">{weekDoneCount} done</span>
+        <span className="font-body tabular-nums text-xs text-olive">{weekDoneCount} done</span>
         {weekOvertimeCount > 0 && (
-          <span className="font-mono text-xs text-amber">{weekOvertimeCount} overtime</span>
+          <span className="font-body tabular-nums text-xs text-amber">{weekOvertimeCount} overtime</span>
         )}
         {weekRestCount > 0 && (
-          <span className="font-mono text-xs text-blue-light">{weekRestCount} rest</span>
+          <span className="font-body tabular-nums text-xs text-blue-light">{weekRestCount} rest</span>
         )}
         {weekMissedCount > 0 && (
-          <span className="font-mono text-xs text-burgundy-light">{weekMissedCount} missed</span>
+          <span className="font-body tabular-nums text-xs text-burgundy-light">{weekMissedCount} missed</span>
         )}
         {weekUnloggedCount > 0 && (
-          <span className="font-mono text-xs text-dim">{weekUnloggedCount} unlogged</span>
+          <span className="font-body tabular-nums text-xs text-dim">{weekUnloggedCount} unlogged</span>
         )}
         {!isCheckbox && !isStopwatch && habit.avgActualMins !== null && (
           <div className="ml-auto flex items-center gap-1.5 flex-shrink-0">
-            <span className="font-mono text-xs text-text">{habit.avgActualMins}m avg</span>
+            <span className="font-body tabular-nums text-xs text-text">{habit.avgActualMins}m avg</span>
             {habit.avgVariance !== null && habit.avgVariance !== 0 && (
               <span className={`font-mono text-xs font-medium ${varianceColor}`}>
                 {habit.avgVariance > 0 ? `+${habit.avgVariance}m` : `${habit.avgVariance}m`}
@@ -273,7 +273,7 @@ function HabitRow({ habit }: { habit: HabitStats }) {
             })}
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-caption font-medium" style={{ color: PACING[wp.pacing].color }}>
+            <span className="font-body text-caption font-medium" style={{ color: PACING[wp.pacing].color }}>
               {PACING[wp.pacing].label}
             </span>
             <span className="font-mono text-micro text-dim ml-auto">
@@ -301,7 +301,7 @@ function HabitRow({ habit }: { habit: HabitStats }) {
               {habit.engagedDays > 0 ? `${pctDisplay}%` : "—"}
             </span>
           </div>
-          <p className="font-mono text-micro text-dim mt-1">
+          <p className="font-body text-micro text-dim mt-1">
             {habit.engagedDays} of {habit.totalDays} days logged
           </p>
         </div>
@@ -384,7 +384,7 @@ export default function AnalyticsContent() {
         <>
           {/* Routine Performance */}
           <section className="mb-10">
-            <p className="font-mono text-caption uppercase tracking-widest text-dim mb-3">
+            <p className="t-label mb-3">
               Routine Performance
             </p>
             <div className="space-y-3">
@@ -400,7 +400,7 @@ export default function AnalyticsContent() {
                       <div className="flex items-center gap-2 flex-shrink-0 ml-3">
                         <button
                           onClick={() => router.push(`/routines/review?groupId=${group._id}&entryPoint=analytics_button&return=analytics`)}
-                          className="font-mono text-caption text-gold border border-gold/30 rounded-pill px-2.5 py-1 hover:bg-gold/10 transition-colors"
+                          className="font-body text-caption text-gold border border-gold/30 rounded-pill px-2.5 py-1 hover:bg-gold/10 transition-colors"
                         >
                           Review
                         </button>
@@ -414,7 +414,7 @@ export default function AnalyticsContent() {
                     </div>
 
                     {group.avgStartMinutesUtc !== null && group.startTimeSampleSize >= 2 && (
-                      <p className="font-mono text-caption text-dim mb-2">
+                      <p className="font-body text-caption text-dim mb-2">
                         Usually starts{" "}
                         <span className="text-muted">
                           ~{utcMinsToLocalTime(group.avgStartMinutesUtc)}
@@ -426,13 +426,13 @@ export default function AnalyticsContent() {
                     )}
 
                     <div className="flex items-center gap-2 mb-4">
-                      <span className="font-mono text-xs text-dim">
+                      <span className="font-body tabular-nums text-xs text-dim">
                         {fmtMins(group.totalProjectedMins)} projected
                       </span>
                       <span className="font-mono text-dim text-xs">→</span>
                       {group.avgActualMins > 0 ? (
                         <>
-                          <span className="font-mono text-xs text-text">
+                          <span className="font-body tabular-nums text-xs text-text">
                             {fmtMins(group.avgActualMins)} actual avg
                           </span>
                           {variance !== 0 && (
@@ -445,7 +445,7 @@ export default function AnalyticsContent() {
                           )}
                         </>
                       ) : (
-                        <span className="font-mono text-xs text-dim">no data yet</span>
+                        <span className="font-body text-xs text-dim">no data yet</span>
                       )}
                     </div>
 
@@ -457,7 +457,7 @@ export default function AnalyticsContent() {
                     />
 
                     {days === 30 && (
-                      <p className="font-mono text-micro text-dim mt-1.5">
+                      <p className="font-body text-micro text-dim mt-1.5">
                         {dateRangeLabel} · active {activeDays} of {days} days
                       </p>
                     )}
@@ -469,12 +469,12 @@ export default function AnalyticsContent() {
 
           {/* Habit Breakdown */}
           <section>
-            <p className="font-mono text-caption uppercase tracking-widest text-dim mb-3">
+            <p className="t-label mb-3">
               Habit Breakdown
             </p>
             {habitsByGroup.filter(({ habits }) => habits.length > 0).map(({ group, habits }) => (
               <div key={group._id} className="mb-6">
-                <p className="font-mono text-caption text-muted uppercase tracking-widest mb-2">
+                <p className="t-label mb-2">
                   {group.name}
                 </p>
                 <div className="bg-card rounded-card px-4">
@@ -486,7 +486,7 @@ export default function AnalyticsContent() {
             ))}
             {data.habits.length === 0 && (
               <div className="bg-card rounded-card px-6 py-10 text-center">
-                <p className="font-mono text-dim text-sm">
+                <p className="font-body text-muted text-sm">
                   Log some routines to see habit data here.
                 </p>
               </div>

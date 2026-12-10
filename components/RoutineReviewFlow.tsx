@@ -177,14 +177,14 @@ function ItemRow({
       <div className="flex-1 min-w-0">
         <p className="font-body text-sm text-text truncate">{item.name}</p>
         <div className="flex items-center gap-2 mt-0.5">
-          <span className="font-mono text-caption text-muted">
+          <span className="font-body tabular-nums text-caption text-muted">
             {item.avgActualMins !== null ? `avg ${item.avgActualMins}m` : "no avg yet"}
           </span>
-          {edited && <span className="font-mono text-caption text-dim">was {item.projectedMinutes}m</span>}
+          {edited && <span className="font-body tabular-nums text-caption text-dim">was {item.projectedMinutes}m</span>}
           {showUseAvg && (
             <button
               onClick={() => onChange(String(item.avgActualMins))}
-              className="font-mono text-caption text-gold border border-gold/40 rounded-pill px-2 py-0.5"
+              className="font-body text-caption text-gold border border-gold/40 rounded-pill px-2 py-0.5"
             >
               Use avg
             </button>
@@ -203,7 +203,7 @@ function ItemRow({
           proposed !== savedMinutes ? "border-gold/60" : "border-border"
         }`}
       />
-      <span className="font-mono text-caption text-dim flex-shrink-0">min</span>
+      <span className="font-body text-caption text-dim flex-shrink-0">min</span>
     </div>
   );
 }
@@ -494,7 +494,7 @@ export default function RoutineReviewFlow({
             </button>
           )}
           <div className="flex-1 min-w-0">
-            <p className="font-mono text-micro uppercase tracking-widest text-gold mb-0.5">Routine Review</p>
+            <p className="t-label text-gold mb-0.5">Routine Review</p>
             <h1 className="font-heading text-lg text-text truncate">
               {screen === "review" ? reviewData?.group.name ?? "Loading…" : "Choose a routine"}
             </h1>
@@ -530,7 +530,7 @@ export default function RoutineReviewFlow({
               <button
                 onClick={() => setPendingLeave(null)}
                 disabled={saving || finishing}
-                className="px-3 text-dim font-mono text-xs min-h-[44px]"
+                className="px-3 text-muted font-body text-xs min-h-[44px]"
               >
                 Keep editing
               </button>
@@ -541,9 +541,9 @@ export default function RoutineReviewFlow({
         {/* Group picker — only when no groupId was passed in */}
         {screen === "pick" && (
           <div className="px-4 pt-5 pb-10 space-y-2">
-            <p className="font-mono text-caption text-dim mb-2">Which routine do you want to review?</p>
+            <p className="font-body text-caption text-dim mb-2">Which routine do you want to review?</p>
             {groupOptions.length === 0 && (
-              <p className="font-mono text-xs text-dim py-8 text-center">No timed routines to review yet.</p>
+              <p className="font-body text-xs text-dim py-8 text-center">No timed routines to review yet.</p>
             )}
             {groupOptions.map((g) => {
               const changed = originals[g._id] && saved[g._id] && hasChanges(diffGroup(originals[g._id], saved[g._id]));
@@ -556,11 +556,11 @@ export default function RoutineReviewFlow({
                   <span className="font-body text-sm text-text">{g.name}</span>
                   <span className="flex items-center gap-2">
                     {visited.includes(g._id) && (
-                      <span className={`font-mono text-caption rounded-pill px-2 py-0.5 border ${changed ? "text-olive-light border-olive/40" : "text-dim border-border"}`}>
+                      <span className={`font-body text-caption rounded-pill px-2 py-0.5 border ${changed ? "text-olive-light border-olive/40" : "text-dim border-border"}`}>
                         {changed ? "Updated" : "Reviewed"}
                       </span>
                     )}
-                    <span className="font-mono text-dim text-xs">{g.itemCount} habits</span>
+                    <span className="font-body text-dim text-xs">{g.itemCount} habits</span>
                   </span>
                 </button>
               );
@@ -578,10 +578,10 @@ export default function RoutineReviewFlow({
         )}
 
         {screen === "review" && loading && (
-          <p className="text-dim font-mono text-xs text-center py-16">Loading…</p>
+          <p className="text-dim font-body text-xs text-center py-16">Loading…</p>
         )}
         {screen === "review" && loadError && (
-          <p className="text-burgundy-light font-mono text-xs text-center py-16">Couldn&apos;t load this routine.</p>
+          <p className="text-burgundy-light font-body text-xs text-center py-16">Couldn&apos;t load this routine.</p>
         )}
 
         {showReview && (
@@ -606,7 +606,7 @@ export default function RoutineReviewFlow({
                   endLabel={avgEndLabel}
                 />
               ) : (
-                <p className="font-mono text-caption text-dim">Actual avg: not enough logged days yet.</p>
+                <p className="font-body text-caption text-dim">Actual avg: not enough logged days yet.</p>
               )}
               <TimelineBar
                 size="lg"
@@ -620,7 +620,7 @@ export default function RoutineReviewFlow({
 
             <div className="px-4 pt-4 pb-32 space-y-5">
               <div>
-                <p className="font-mono text-caption text-dim mb-2">
+                <p className="font-body text-caption text-dim mb-2">
                   Edit a goal or tap Use avg — the Proposed bar updates as you go. Drag ⋮⋮ to reorder.
                 </p>
                 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -651,7 +651,7 @@ export default function RoutineReviewFlow({
               </div>
 
               <div>
-                <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-1.5" htmlFor="review-start">
+                <label className="t-label block mb-1.5" htmlFor="review-start">
                   Start time
                 </label>
                 <div className="flex items-center gap-3">
@@ -664,7 +664,7 @@ export default function RoutineReviewFlow({
                       startDirty ? "border-gold/60" : "border-border"
                     }`}
                   />
-                  <div className="font-mono text-caption text-dim leading-relaxed">
+                  <div className="font-body text-caption text-dim leading-relaxed">
                     {proposedEnd && (
                       <p>Projected finish <span className="text-text">{fmtDateLabel(proposedEnd)}</span></p>
                     )}
@@ -681,7 +681,7 @@ export default function RoutineReviewFlow({
             >
               <div className="mx-auto max-w-mobile px-4 py-3">
                 {saveError && (
-                  <p className="font-mono text-caption text-burgundy-light mb-2">Couldn&apos;t save — try again.</p>
+                  <p className="font-body text-caption text-burgundy-light mb-2">Couldn&apos;t save — try again.</p>
                 )}
                 <div className="flex gap-2">
                   <button
@@ -702,7 +702,7 @@ export default function RoutineReviewFlow({
                 {canPickAnother && justSaved && !dirty && (
                   <button
                     onClick={() => setScreen("pick")}
-                    className="w-full mt-1 font-mono text-[13px] text-gold min-h-[36px]"
+                    className="w-full mt-1 font-body text-[13px] text-gold min-h-[36px]"
                   >
                     Review another routine ›
                   </button>

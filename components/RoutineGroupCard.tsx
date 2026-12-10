@@ -204,19 +204,19 @@ export default function RoutineGroupCard({
         <button className="flex items-center gap-2 text-left flex-1" onClick={toggle}>
           <h2 className="font-heading text-lg leading-tight text-text">{group.name}</h2>
           {allOffToday ? (
-            <span className="font-mono text-caption text-dim px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0 border border-border">
+            <span className="font-body text-caption text-dim px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0 border border-border">
               Off today
             </span>
           ) : isComplete && !isPastDate ? (
-            <span className="font-mono text-caption text-olive bg-olive/10 px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0">
+            <span className="font-body text-caption text-olive bg-olive/10 px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0">
               ✓ Done
             </span>
           ) : beforeWindow && group.startTime ? (
-            <span className="font-mono text-caption text-dim px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0 border border-border">
+            <span className="font-body tabular-nums text-caption text-dim px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0 border border-border">
               starts {fmtTime(group.startTime)}
             </span>
           ) : pastTimeframe && !isComplete ? (
-            <span className="font-mono text-caption text-dim px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0 border border-border">
+            <span className="font-body tabular-nums text-caption text-dim px-2 py-0.5 rounded-pill whitespace-nowrap flex-shrink-0 border border-border">
               {collapseAfter ? `by ${fmtTime(collapseAfter)}` : "window passed"}
             </span>
           ) : null}
@@ -245,7 +245,7 @@ export default function RoutineGroupCard({
           onClick={toggle}
           className="w-full text-left bg-card rounded-card px-4 py-3.5 hover:bg-card-hover transition-colors"
         >
-          <span className="font-mono text-xs text-dim">Off today · not scheduled</span>
+          <span className="font-body text-xs text-dim">Off today · not scheduled</span>
         </button>
       )}
 
@@ -257,11 +257,11 @@ export default function RoutineGroupCard({
         >
           {projectedMins > 0 && (
             <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono text-xs text-dim">
+              <span className="font-body tabular-nums text-xs text-dim">
                 {fmtMins(projectedMins)} projected
               </span>
               <span className="font-mono text-dim text-xs">→</span>
-              <span className={`font-mono text-xs font-medium ${actualColor}`}>
+              <span className={`font-body tabular-nums text-xs font-medium ${actualColor}`}>
                 {fmtMins(actualMins)} actual
               </span>
               {variance !== 0 && actualMins > 0 && (
@@ -323,11 +323,11 @@ export default function RoutineGroupCard({
             })}
           </div>
           {beforeWindow && group.startTime ? (
-            <span className="ml-auto font-mono text-dim text-xs flex-shrink-0">
+            <span className="ml-auto font-body tabular-nums text-dim text-xs flex-shrink-0">
               starts {fmtTime(group.startTime)}
             </span>
           ) : collapseAfter ? (
-            <span className="ml-auto font-mono text-dim text-xs flex-shrink-0">
+            <span className="ml-auto font-body tabular-nums text-dim text-xs flex-shrink-0">
               by {fmtTime(collapseAfter)}
             </span>
           ) : null}

@@ -115,7 +115,7 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
           >
             <ArrowLeft size={20} />
           </button>
-          <span className="font-mono text-caption text-dim uppercase tracking-widest">
+          <span className="t-label">
             Virtues
           </span>
         </div>
@@ -127,7 +127,7 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
               {String(virtue.order).padStart(2, "0")} / {virtueCount}
             </span>
             {isCurrent && (
-              <span className="font-mono text-micro text-gold bg-gold/10 border border-gold/30 px-2 py-0.5 rounded-pill">
+              <span className="font-body text-micro text-gold bg-gold/10 border border-gold/30 px-2 py-0.5 rounded-pill">
                 This Week
               </span>
             )}
@@ -143,7 +143,7 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
         {/* ── Etymology ── */}
         <section className="mb-8">
           <div className="flex items-center justify-between mb-2">
-            <p className="font-mono text-caption uppercase tracking-widest text-dim">
+            <p className="t-label">
               Etymology
             </p>
             {isAdmin && !editingEtym && (
@@ -172,13 +172,13 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
                 <button
                   onClick={saveEtymology}
                   disabled={savingEtym}
-                  className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-mono text-xs px-3 py-1.5 rounded-pill min-h-[32px] disabled:opacity-50"
+                  className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-body text-xs px-3 py-1.5 rounded-pill min-h-[32px] disabled:opacity-50"
                 >
                   <Check size={13} /> {savingEtym ? "Saving…" : "Save"}
                 </button>
                 <button
                   onClick={cancelEtym}
-                  className="flex items-center gap-1.5 text-dim font-mono text-xs px-3 py-1.5 rounded-pill border border-border min-h-[32px]"
+                  className="flex items-center gap-1.5 text-muted font-body text-xs px-3 py-1.5 rounded-pill border border-border min-h-[32px]"
                 >
                   <X size={13} /> Cancel
                 </button>
@@ -193,7 +193,7 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
             </p>
           ) : (
             <p
-              className={`font-body text-sm italic ${isAdmin ? "text-dim cursor-pointer hover:text-muted transition-colors" : "text-dim"}`}
+              className={`font-body text-sm italic ${isAdmin ? "text-muted cursor-pointer hover:text-muted transition-colors" : "text-muted"}`}
               onClick={isAdmin ? () => setEditingEtym(true) : undefined}
             >
               {isAdmin ? "Add etymology →" : "Not written yet."}
@@ -207,7 +207,7 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
         {/* ── Reflection / Essay ── */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-caption uppercase tracking-widest text-dim">
+            <p className="t-label">
               Reflection
             </p>
             {isAdmin && !editingEssay && (
@@ -236,13 +236,13 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
                 <button
                   onClick={saveEssay}
                   disabled={savingEssay}
-                  className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-mono text-xs px-4 py-2 rounded-pill min-h-[36px] disabled:opacity-50"
+                  className="flex items-center gap-1.5 bg-gold/20 text-gold border border-gold/40 font-body text-xs px-4 py-2 rounded-pill min-h-[36px] disabled:opacity-50"
                 >
                   <Check size={13} /> {savingEssay ? "Saving…" : "Save"}
                 </button>
                 <button
                   onClick={cancelEssay}
-                  className="flex items-center gap-1.5 text-dim font-mono text-xs px-3 py-2 rounded-pill border border-border min-h-[36px]"
+                  className="flex items-center gap-1.5 text-muted font-body text-xs px-3 py-2 rounded-pill border border-border min-h-[36px]"
                 >
                   <X size={13} /> Cancel
                 </button>
@@ -271,7 +271,7 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
             >
               {isAdmin ? (
                 <>
-                  <p className="font-heading text-base italic text-dim mb-1">
+                  <p className="font-heading text-base italic text-muted mb-1">
                     Write your reflection
                   </p>
                   <p className="font-body text-xs text-dim">
@@ -279,7 +279,7 @@ export default function VirtueDetailView({ virtue: initial, isAdmin, isCurrent, 
                   </p>
                 </>
               ) : (
-                <p className="font-body text-sm text-dim italic">No reflection written yet.</p>
+                <p className="font-body text-sm text-muted italic">No reflection written yet.</p>
               )}
             </div>
           )}

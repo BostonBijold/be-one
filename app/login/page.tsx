@@ -26,7 +26,7 @@ export default async function LoginPage({
 
         {searchParams.deleted && (
           <div className="mb-6 px-4 py-3 rounded-card bg-olive/10 border border-olive/20">
-            <p className="font-mono text-olive-light text-xs">
+            <p className="font-body text-olive-light text-xs">
               Your account has been deleted.
             </p>
           </div>

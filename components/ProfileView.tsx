@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { signOut } from "next-auth/react";
 import { Capacitor } from "@capacitor/core";
-import { Copy, Check } from "lucide-react";
+import Link from "next/link";
+import { Copy, Check, Briefcase, ChevronRight } from "lucide-react";
 import Header from "@/components/Header";
 import { ApiKeyBridge } from "@/lib/native/api-key-bridge";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
@@ -15,9 +16,10 @@ interface Props {
   today: string;
   skipAuth: boolean;
   hasPassword: boolean;
+  canUseWork: boolean;
 }
 
-export default function ProfileView({ name, email, today, skipAuth, hasPassword }: Props) {
+export default function ProfileView({ name, email, today, skipAuth, hasPassword, canUseWork }: Props) {
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -58,15 +60,30 @@ export default function ProfileView({ name, email, today, skipAuth, hasPassword 
               </div>
               <div className="min-w-0">
                 <p className="font-heading text-lg text-text truncate">{name}</p>
-                <p className="font-mono text-dim text-xs mt-0.5 truncate">{email}</p>
+                <p className="font-body text-dim text-xs mt-0.5 truncate">{email}</p>
               </div>
             </div>
           </div>
 
+          {/* Work tracker — only shown to users /work admits (see lib/work/guard.ts) */}
+          {canUseWork && (
+            <Link
+              href="/work"
+              className="flex items-center gap-4 bg-card rounded-card border border-border p-5 hover:bg-card-hover transition-colors min-h-[44px]"
+            >
+              <Briefcase size={20} className="text-olive flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="font-body text-sm text-text">Work Tracker</p>
+                <p className="font-body text-xs text-muted mt-0.5">Time your work sessions by category</p>
+              </div>
+              <ChevronRight size={18} className="text-muted flex-shrink-0" />
+            </Link>
+          )}
+
           {/* Change password — only for accounts with a password set */}
           {hasPassword && (
             <div className="bg-card rounded-card border border-border p-5">
-              <p className="font-mono text-caption uppercase tracking-widest text-dim mb-3">
+              <p className="t-label mb-3">
                 Change Password
               </p>
               <ChangePasswordForm />
@@ -75,7 +92,7 @@ export default function ProfileView({ name, email, today, skipAuth, hasPassword 
 
           {/* External API key */}
           <div className="bg-card rounded-card border border-border p-5">
-            <p className="font-mono text-caption uppercase tracking-widest text-dim mb-2">
+            <p className="t-label mb-2">
               External API Key
             </p>
             <p className="font-body text-xs text-muted mb-3">
@@ -95,7 +112,7 @@ export default function ProfileView({ name, email, today, skipAuth, hasPassword 
                 </button>
               </div>
             ) : (
-              <p className="font-mono text-xs text-dim">Loading…</p>
+              <p className="font-body text-xs text-dim">Loading…</p>
             )}
           </div>
 
@@ -103,7 +120,7 @@ export default function ProfileView({ name, email, today, skipAuth, hasPassword 
           {!skipAuth && (
             <button
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="w-full py-4 rounded-card border border-burgundy/30 text-burgundy-light font-mono text-sm hover:bg-burgundy/10 transition-colors min-h-[48px]"
+              className="w-full py-4 rounded-card border border-burgundy/30 text-burgundy-light font-body text-sm hover:bg-burgundy/10 transition-colors min-h-[48px]"
             >
               Sign out
             </button>
@@ -113,7 +130,7 @@ export default function ProfileView({ name, email, today, skipAuth, hasPassword 
 
           {skipAuth && (
             <div className="px-4 py-3 rounded-card bg-tobacco/10 border border-tobacco/20">
-              <p className="font-mono text-tobacco text-xs">
+              <p className="font-body text-tobacco text-xs">
                 Dev mode — auth is bypassed (SKIP_AUTH=true)
               </p>
             </div>

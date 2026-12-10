@@ -83,9 +83,9 @@ export default function FABHabitSheet({ date, onClose }: Props) {
           {/* List */}
           <div className="overflow-y-auto flex-1">
             {loading ? (
-              <p className="font-mono text-xs text-dim text-center py-8">Loading…</p>
+              <p className="font-body text-xs text-dim text-center py-8">Loading…</p>
             ) : habits.length === 0 ? (
-              <p className="font-mono text-xs text-dim text-center py-8">No standalone habits found.</p>
+              <p className="font-body text-xs text-dim text-center py-8">No standalone habits found.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {habits.map((habit) => {

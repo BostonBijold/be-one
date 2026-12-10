@@ -49,7 +49,7 @@ export default function TodayPanel({
                 </span>
                 <span className="flex-1 min-w-0 truncate font-body text-sm text-text">
                   {session.label}
-                  {session.isBreak && <span className="ml-2 font-mono text-micro text-dim">break</span>}
+                  {session.isBreak && <span className="ml-2 font-body text-micro text-dim">break</span>}
                 </span>
                 <span className="pr-1 font-mono text-sm text-text">{formatDuration(sessionSeconds(session, now))}</span>
               </button>

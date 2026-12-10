@@ -2,7 +2,7 @@
 
 # Work Time Tracker (`/work`)
 
-A browser-only experiment for tracking time at work: tap a category, a timer runs, and the day builds into a list with totals. Reached by URL only — nothing in Be One links to it. Built to be removable in about a day, so it is deliberately isolated from the rest of the app. Routes and shapes are in [`work-api.md`](../api/work-api.md). Later phases are planned in [`work-spec.md`](work-spec.md) as amended by [`work-spec-corrections.md`](work-spec-corrections.md).
+A browser-only experiment for tracking time at work: tap a category, a timer runs, and the day builds into a list with totals. Reached from a "Work Tracker" card on the Profile page (`components/ProfileView.tsx`), shown only when `requireWorkUser()` admits the user (the profile page server-computes `canUseWork` with it), or by URL. A fixed "‹ Be One" link in the top-left corner (`app/(work)/work/page.tsx`) returns to `/routines`. It's fixed rather than in the flow so it doesn't shift the tracker's vertical centering, and `WorkTracker`'s top padding (3.5rem + safe area) keeps content below it when the view fills the screen. Built to be removable in about a day, so it is deliberately isolated from the rest of the app. Routes and shapes are in [`work-api.md`](../api/work-api.md). Later phases are planned in [`work-spec.md`](work-spec.md) as amended by [`work-spec-corrections.md`](work-spec-corrections.md).
 
 ## Isolation
 

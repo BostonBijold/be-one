@@ -123,14 +123,14 @@ export default function QuoteScreen({ mode, onDismiss }: Props) {
             <p className={`font-heading italic text-text ${TEXT_SIZE[quote.lengthTier]}`}>
               &ldquo;{quote.text}&rdquo;
             </p>
-            <p className="font-mono text-xs uppercase tracking-widest text-muted">
+            <p className="t-label">
               — {quote.author}
             </p>
           </>
         ) : fetching ? (
-          <p className="font-mono text-xs text-dim">Loading…</p>
+          <p className="font-body text-xs text-dim">Loading…</p>
         ) : (
-          <p className="font-mono text-xs text-dim">No quote found.</p>
+          <p className="font-body text-xs text-dim">No quote found.</p>
         )}
       </div>
 

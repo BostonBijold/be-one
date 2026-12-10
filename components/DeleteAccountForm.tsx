@@ -44,7 +44,7 @@ export default function DeleteAccountForm({ hasPassword }: Props) {
     return (
       <button
         onClick={() => setExpanded(true)}
-        className="w-full py-4 rounded-card border border-burgundy/30 text-burgundy-light font-mono text-sm hover:bg-burgundy/10 transition-colors min-h-[48px]"
+        className="w-full py-4 rounded-card border border-burgundy/30 text-burgundy-light font-body text-sm hover:bg-burgundy/10 transition-colors min-h-[48px]"
       >
         Delete Account
       </button>
@@ -53,7 +53,7 @@ export default function DeleteAccountForm({ hasPassword }: Props) {
 
   return (
     <div className="bg-card rounded-card border border-burgundy/30 p-5 space-y-3">
-      <p className="font-mono text-caption uppercase tracking-widest text-burgundy-light">
+      <p className="t-label text-burgundy-light">
         Delete Account
       </p>
       <p className="font-body text-xs text-muted">

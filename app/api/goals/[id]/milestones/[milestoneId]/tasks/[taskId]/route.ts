@@ -1,23 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { connectDB } from "@/lib/mongoose";
-import GoalModel, { serializeGoal } from "@/models/Goal";
+import GoalModel, { serializeGoal, deriveMilestoneComplete } from "@/models/Goal";
 
 export const dynamic = "force-dynamic";
 
 const DEV_USER_ID = "dev-local-user";
 function resolveUserId(id?: string) {
   return id ?? (process.env.SKIP_AUTH === "true" ? DEV_USER_ID : null);
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function deriveComplete(milestone: any) {
-  if (milestone.tasks.length > 0) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const allDone = milestone.tasks.every((t: any) => t.done);
-    milestone.complete = allDone;
-    milestone.completedAt = allDone ? new Date() : null;
-  }
 }
 
 export async function PATCH(
@@ -35,6 +25,7 @@ export async function PATCH(
     scheduledTime?: string | null;
     estimatedMinutes?: number | null;
     note?: string | null;
+    milestoneId?: string; // move the task to another milestone of the same goal
   };
 
   await connectDB();
@@ -57,7 +48,16 @@ export async function PATCH(
   if (body.estimatedMinutes !== undefined) task.estimatedMinutes = body.estimatedMinutes;
   if (body.note !== undefined) task.note = body.note;
 
-  deriveComplete(milestone);
+  if (body.milestoneId && body.milestoneId !== params.milestoneId) {
+    const target = goal.milestones.id(body.milestoneId);
+    if (!target) return NextResponse.json({ error: "Target milestone not found" }, { status: 404 });
+    const moved = task.toObject();
+    milestone.tasks.pull({ _id: params.taskId });
+    target.tasks.push(moved);
+    deriveMilestoneComplete(target);
+  }
+
+  deriveMilestoneComplete(milestone);
   await goal.save();
 
   const lean = await GoalModel.findById(goal._id).lean();
@@ -80,7 +80,7 @@ export async function DELETE(
   if (!milestone) return NextResponse.json({ error: "Milestone not found" }, { status: 404 });
 
   milestone.tasks.pull({ _id: params.taskId });
-  deriveComplete(milestone);
+  deriveMilestoneComplete(milestone);
   await goal.save();
 
   const lean = await GoalModel.findById(goal._id).lean();

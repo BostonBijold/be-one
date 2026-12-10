@@ -196,11 +196,11 @@ export default function BottomNav() {
                     key={href}
                     href={href}
                     className={`flex-1 flex flex-col items-center justify-center gap-1 transition-colors min-h-[44px] ${
-                      active ? "text-olive" : "text-dim hover:text-muted"
+                      active ? "text-olive" : "text-muted hover:text-text"
                     }`}
                   >
                     <Icon size={22} strokeWidth={active ? 2.25 : 1.75} />
-                    <span className="font-mono text-micro uppercase tracking-widest leading-none">
+                    <span className="font-body font-medium text-micro leading-none">
                       {label}
                     </span>
                   </Link>
@@ -217,11 +217,11 @@ export default function BottomNav() {
                     key={href}
                     href={href}
                     className={`flex-1 flex flex-col items-center justify-center gap-1 transition-colors min-h-[44px] ${
-                      active ? "text-olive" : "text-dim hover:text-muted"
+                      active ? "text-olive" : "text-muted hover:text-text"
                     }`}
                   >
                     <Icon size={22} strokeWidth={active ? 2.25 : 1.75} />
-                    <span className="font-mono text-micro uppercase tracking-widest leading-none">
+                    <span className="font-body font-medium text-micro leading-none">
                       {label}
                     </span>
                   </Link>

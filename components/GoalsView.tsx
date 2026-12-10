@@ -81,7 +81,7 @@ function addDays(dateStr: string, days: number) {
 function progressBarColor(status: string): string {
   if (status === "complete") return "#5a6b35";
   if (status === "paused")   return "#c47a2a";
-  if (status === "abandoned") return "#8e8673";
+  if (status === "abandoned") return "#9d9581";
   return "#6390b0"; // blue-muted for active
 }
 
@@ -103,7 +103,7 @@ function GoalCard({ goal, today, onClick }: { goal: SerializedGoal; today: strin
         <div className="flex items-start justify-between gap-2 mb-2">
           <h3 className="font-heading text-base text-text leading-tight flex-1">{goal.name}</h3>
           <div className="flex items-center gap-1.5 flex-shrink-0 mt-0.5">
-            <span className={`font-mono text-caption px-2 py-0.5 rounded-pill ${style.badge}`}>
+            <span className={`font-body text-caption px-2 py-0.5 rounded-pill ${style.badge}`}>
               {style.label}
             </span>
           </div>
@@ -119,9 +119,9 @@ function GoalCard({ goal, today, onClick }: { goal: SerializedGoal; today: strin
 
         {/* Footer row */}
         <div className="flex items-center gap-3">
-          <span className="font-mono text-caption text-dim">{summary}</span>
+          <span className="font-body tabular-nums text-caption text-dim">{summary}</span>
           {due && (
-            <span className={`font-mono text-caption ${due.color} ml-auto`}>{due.text}</span>
+            <span className={`font-body text-caption ${due.color} ml-auto`}>{due.text}</span>
           )}
         </div>
       </div>
@@ -197,7 +197,7 @@ function AddGoalSheet({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name */}
           <div>
-            <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-1.5">
+            <label className="t-label block mb-1.5">
               Goal *
             </label>
             <input
@@ -212,7 +212,7 @@ function AddGoalSheet({
 
           {/* Description */}
           <div>
-            <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-1.5">
+            <label className="t-label block mb-1.5">
               Description
             </label>
             <textarea
@@ -226,7 +226,7 @@ function AddGoalSheet({
 
           {/* Target date */}
           <div>
-            <label className="font-mono text-caption uppercase tracking-widest text-dim block mb-1.5">
+            <label className="t-label block mb-1.5">
               Target Date
             </label>
             <input
@@ -242,7 +242,7 @@ function AddGoalSheet({
             <button
               type="button"
               onClick={() => setTrackOutcome((v) => !v)}
-              className="flex items-center gap-2 font-mono text-xs text-muted"
+              className="flex items-center gap-2 font-body text-xs text-muted"
             >
               <div
                 className={`w-8 h-4 rounded-full transition-colors ${trackOutcome ? "bg-blue-muted" : "bg-border"}`}
@@ -393,7 +393,7 @@ export default function GoalsView({ userName, today, skipAuth }: Props) {
             {/* Active goals */}
             {activeGoals.length > 0 && (
               <section className="mb-6">
-                <p className="font-mono text-caption uppercase tracking-widest text-dim mb-3">
+                <p className="t-label mb-3">
                   Active
                 </p>
                 <div className="space-y-2">
@@ -412,7 +412,7 @@ export default function GoalsView({ userName, today, skipAuth }: Props) {
             {/* Other goals (paused / complete / abandoned) */}
             {otherGoals.length > 0 && (
               <section>
-                <p className="font-mono text-caption uppercase tracking-widest text-dim mb-3">
+                <p className="t-label mb-3">
                   Other
                 </p>
                 <div className="space-y-2">

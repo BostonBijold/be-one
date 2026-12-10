@@ -44,7 +44,7 @@ export default function DateNav({ selectedDate, today, maxDaysBack = 7, onChange
       </button>
 
       <div className="text-center">
-        <p className={`font-mono text-sm font-medium tracking-wide ${isToday ? "text-text" : "text-olive"}`}>
+        <p className={`font-body text-sm font-medium ${isToday ? "text-text" : "text-olive"}`}>
           {formatLabel(selectedDate, today)}
         </p>
         {!isToday && (

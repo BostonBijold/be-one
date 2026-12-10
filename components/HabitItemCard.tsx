@@ -68,7 +68,7 @@ export default function HabitItemCard({
             </div>
           </div>
           <div className="flex flex-col items-end gap-0.5 flex-shrink-0">
-            <span className="font-mono text-xs text-olive bg-olive/10 px-2 py-0.5 rounded-pill">
+            <span className="font-body text-xs text-olive bg-olive/10 px-2 py-0.5 rounded-pill">
               ✓ Done
             </span>
             {isTimed && actual != null && hasDuration && (
@@ -89,7 +89,7 @@ export default function HabitItemCard({
         {/* Undo */}
         <button
           onClick={() => onStateChange(null)}
-          className="mt-2 ml-10 font-mono text-micro text-dim uppercase tracking-widest"
+          className="t-label mt-2 ml-10"
         >
           Undo
         </button>
@@ -119,13 +119,13 @@ export default function HabitItemCard({
             />
             </div>
           </div>
-          <span className="font-mono text-xs text-burgundy-light bg-burgundy/10 px-2 py-0.5 rounded-pill flex-shrink-0">
+          <span className="font-body text-xs text-burgundy-light bg-burgundy/10 px-2 py-0.5 rounded-pill flex-shrink-0">
             ✗ Missed
           </span>
         </div>
         <button
           onClick={() => onStateChange(null)}
-          className="mt-2 ml-10 font-mono text-micro text-dim uppercase tracking-widest"
+          className="t-label mt-2 ml-10"
         >
           Undo
         </button>
@@ -155,13 +155,13 @@ export default function HabitItemCard({
             />
             </div>
           </div>
-          <span className="font-mono text-xs text-blue-light bg-blue-muted/10 px-2 py-0.5 rounded-pill flex-shrink-0">
+          <span className="font-body text-xs text-blue-light bg-blue-muted/10 px-2 py-0.5 rounded-pill flex-shrink-0">
             ~ Rest
           </span>
         </div>
         <button
           onClick={() => onStateChange(null)}
-          className="mt-2 ml-10 font-mono text-micro text-dim uppercase tracking-widest"
+          className="t-label mt-2 ml-10"
         >
           Undo
         </button>
@@ -201,7 +201,7 @@ export default function HabitItemCard({
         </div>
         <button
           onClick={() => onStateChange(null)}
-          className="mt-2 ml-10 font-mono text-micro text-dim uppercase tracking-widest"
+          className="t-label mt-2 ml-10"
         >
           Undo
         </button>
@@ -241,7 +241,7 @@ export default function HabitItemCard({
           </div>
         </div>
         <div className="ml-10 space-y-2">
-          <p className="font-mono text-xs text-muted">Do you need to {item.name} today?</p>
+          <p className="font-body text-xs text-muted">Do you need to {item.name} today?</p>
           <div className="flex gap-2">
             <button
               onClick={() => (isCheckbox ? onStateChange("done", { isBackEntry }) : onStartTimer())}
@@ -251,7 +251,7 @@ export default function HabitItemCard({
             </button>
             <button
               onClick={() => onStateChange("not_applicable", { isBackEntry })}
-              className="flex-1 border border-dim/40 hover:border-dim text-dim py-2 rounded-card text-xs font-body transition-colors min-h-[36px]"
+              className="flex-1 border border-dim/40 hover:border-dim text-muted py-2 rounded-card text-xs font-body transition-colors min-h-[36px]"
             >
               No
             </button>
@@ -316,7 +316,7 @@ export default function HabitItemCard({
                   isBackEntry: true,
                 })
               }
-              className="flex items-center gap-1.5 bg-olive/10 border border-olive/30 text-olive font-mono text-xs px-3 py-2 rounded-card min-h-[40px] hover:bg-olive/20 transition-colors"
+              className="flex items-center gap-1.5 bg-olive/10 border border-olive/30 text-olive font-body text-xs px-3 py-2 rounded-card min-h-[40px] hover:bg-olive/20 transition-colors"
             >
               ✓ Done
             </button>
@@ -340,7 +340,7 @@ export default function HabitItemCard({
       {!showSkips ? (
         <button
           onClick={() => setShowSkips(true)}
-          className="ml-10 font-mono text-micro text-dim uppercase tracking-widest"
+          className="t-label ml-10"
         >
           Skip…
         </button>

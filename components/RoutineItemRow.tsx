@@ -134,13 +134,13 @@ export default function RoutineItemRow({
   // Time editing form — shown instead of the normal action panel when active
   const timeEditPanel = (
     <div className="space-y-3">
-      <p className="font-mono text-caption text-dim uppercase tracking-widest">
+      <p className="t-label">
         {state === "done" ? "Edit Time" : "Log Time"}
       </p>
 
       <div className="flex gap-2">
         <div className="flex-1">
-          <p className="font-mono text-micro text-dim mb-1.5">Started</p>
+          <p className="font-body text-micro text-dim mb-1.5">Started</p>
           <input
             type="time"
             value={startTime}
@@ -149,7 +149,7 @@ export default function RoutineItemRow({
           />
         </div>
         <div className="flex-1">
-          <p className="font-mono text-micro text-dim mb-1.5">Finished</p>
+          <p className="font-body text-micro text-dim mb-1.5">Finished</p>
           <input
             type="time"
             value={endTime}
@@ -166,16 +166,16 @@ export default function RoutineItemRow({
             <span className="text-dim"> recorded</span>
           </span>
         ) : startTime && endTime ? (
-          <span className="font-mono text-xs text-burgundy-light">End must be after start</span>
+          <span className="font-body text-xs text-burgundy-light">End must be after start</span>
         ) : (
-          <span className="font-mono text-caption text-dim">enter start and end time</span>
+          <span className="font-body text-caption text-dim">enter start and end time</span>
         )}
       </div>
 
       <div className="flex gap-2">
         <button
           onClick={() => setEditingTime(false)}
-          className="flex-1 border border-border-light text-dim py-2.5 rounded-card text-sm font-body min-h-[44px]"
+          className="flex-1 border border-border-light text-muted py-2.5 rounded-card text-sm font-body min-h-[44px]"
         >
           Cancel
         </button>
@@ -240,7 +240,7 @@ export default function RoutineItemRow({
                   {variance > 0 ? `+${variance}m` : `${variance}m`}
                 </span>
               )}
-              <span className={`font-mono text-xs px-2 py-0.5 rounded-pill ${BADGE[state]}`}>
+              <span className={`font-body text-xs px-2 py-0.5 rounded-pill ${BADGE[state]}`}>
                 {LABEL[state]}
               </span>
             </>
@@ -275,7 +275,7 @@ export default function RoutineItemRow({
                 </button>
                 <button
                   onClick={() => onStateChange(null)}
-                  className="flex-1 border border-border-light text-dim py-2.5 rounded-card text-sm font-body transition-colors min-h-[44px]"
+                  className="flex-1 border border-border-light text-muted py-2.5 rounded-card text-sm font-body transition-colors min-h-[44px]"
                 >
                   Undo
                 </button>
@@ -305,7 +305,7 @@ export default function RoutineItemRow({
                   </button>
                 ) : (
                   <div className="px-4 py-3 rounded-card bg-bg border border-border">
-                    <p className="font-mono text-xs text-dim">Sunday habit — skip or rest for today</p>
+                    <p className="font-body text-xs text-dim">Sunday habit — skip or rest for today</p>
                   </div>
                 )
               )}
@@ -321,7 +321,7 @@ export default function RoutineItemRow({
                   </button>
                 ) : (
                   <div className="px-4 py-3 rounded-card bg-bg border border-border">
-                    <p className="font-mono text-xs text-dim">Sunday habit — skip or rest for today</p>
+                    <p className="font-body text-xs text-dim">Sunday habit — skip or rest for today</p>
                   </div>
                 )
               )}
@@ -340,7 +340,7 @@ export default function RoutineItemRow({
                   this item from the time estimate until answered. */}
               {item.isConditional && !isSpecial ? (
                 <div className="px-4 py-3 rounded-card bg-bg border border-border space-y-2.5">
-                  <p className="font-mono text-xs text-muted">Do you need to {item.name} today?</p>
+                  <p className="font-body text-xs text-muted">Do you need to {item.name} today?</p>
                   <div className="flex gap-2">
                     <button
                       onClick={() => (isCheckbox ? onStateChange("done", { isBackEntry }) : onStartTimer())}
@@ -350,7 +350,7 @@ export default function RoutineItemRow({
                     </button>
                     <button
                       onClick={() => onStateChange("not_applicable", { isBackEntry })}
-                      className="flex-1 border border-dim/40 hover:border-dim text-dim py-2.5 rounded-card text-sm font-body transition-colors min-h-[44px]"
+                      className="flex-1 border border-dim/40 hover:border-dim text-muted py-2.5 rounded-card text-sm font-body transition-colors min-h-[44px]"
                     >
                       No
                     </button>
@@ -434,7 +434,7 @@ export default function RoutineItemRow({
                 >
                   <span className="font-body text-sm font-medium flex items-center gap-1.5"><Pencil size={15} strokeWidth={1.75} />Edit time</span>
                   {log?.actualMinutes != null && (
-                    <span className="font-mono text-dim text-xs">{fmtMins(log.actualMinutes)} logged</span>
+                    <span className="font-body tabular-nums text-dim text-xs">{fmtMins(log.actualMinutes)} logged</span>
                   )}
                 </button>
               )}
@@ -495,7 +495,7 @@ export default function RoutineItemRow({
                 )}
                 <button
                   onClick={() => onStateChange(null)}
-                  className="flex-1 border border-border-light text-dim py-2.5 rounded-card text-sm font-body min-h-[44px]"
+                  className="flex-1 border border-border-light text-muted py-2.5 rounded-card text-sm font-body min-h-[44px]"
                 >
                   Undo
                 </button>
@@ -505,7 +505,7 @@ export default function RoutineItemRow({
               {state !== "done" && isTimeable && (
                 <button
                   onClick={openTimeEdit}
-                  className="w-full border border-border text-dim py-2 rounded-card font-mono text-xs min-h-[36px] hover:border-border-light transition-colors"
+                  className="w-full border border-border text-muted py-2 rounded-card font-body text-xs min-h-[36px] hover:border-border-light transition-colors"
                 >
                   ⏱ Log with specific times
                 </button>
