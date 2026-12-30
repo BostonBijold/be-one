@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/mongoose";
 import { seedDefaultRoutines } from "@/lib/seed";
 import authConfig from "@/lib/auth.config";
 import User from "@/models/User";
+import { saveCalendarGrant } from "@/lib/google/token";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -61,8 +62,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   events: {
-    async signIn({ user, account, isNewUser }) {
+    async signIn({ user, account, profile, isNewUser }) {
       console.log("[auth] signIn event — user:", user?.email, "provider:", account?.provider, "isNewUser:", isNewUser);
+      // Google Calendar connect flow (docs/features/schedule-accuracy.md):
+      // Auth.js never updates tokens on an already-linked account, so persist
+      // the Calendar-scoped grant ourselves. No-op for ordinary sign-ins.
+      if (account?.provider === "google" && user?.id) {
+        try {
+          await saveCalendarGrant({
+            userId: user.id,
+            providerAccountId: account.providerAccountId,
+            accessToken: account.access_token,
+            refreshToken: account.refresh_token,
+            expiresAt: account.expires_at,
+            scope: account.scope,
+            googleEmail: (profile?.email as string | undefined) ?? user.email ?? "",
+          });
+        } catch (err) {
+          // Never block sign-in over Calendar bookkeeping.
+          console.log("[auth] saveCalendarGrant failed:", String(err));
+        }
+      }
     },
     async createUser({ user }) {
       console.log("[auth] createUser event — user:", user?.id, user?.email);

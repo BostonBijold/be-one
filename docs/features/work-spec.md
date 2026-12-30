@@ -58,7 +58,7 @@ Nothing outside the R1 paths may import from the work paths.
 
 **R7. No cross-feature data.** No combined "personal + work" dashboard, no reads of routine/habit/virtue data, and no writes to them.
 
-**R8. Google Calendar is fully separate (Phase 2).** Its own OAuth client, its own token storage collection, its own routes under `/api/work/calendar/**`. Do not add the Calendar scope to the existing Auth.js Google provider.
+**R8. ~~Google Calendar is fully separate (Phase 2).~~ Superseded Dec 30 2026** by [`schedule-accuracy.md`](schedule-accuracy.md): `/work` write-back uses the one shared Google Calendar connection (the existing Auth.js Google provider with an extra consent step, tokens in the `accounts` collection, `lib/google/*`), not a separate OAuth client, token collection, or `/api/work/calendar/**` routes. `lib/google/*` becomes a fourth allowed import for `/work`.
 
 **R9. Do not edit** `components/BottomNav.tsx`, `app/(app)/**`, the FAB, `app-intents`, `external` API routes, or `lib/routine-*`. The work tracker's timer is independent of the routine single-active-timer invariant.
 
@@ -237,7 +237,7 @@ Category editing (`POST`/`PATCH`/`DELETE /api/work/categories`) is Phase 2.
 
 **Phase 2: Categories and Calendar.**
 - Category editing: rename, recolor, reorder, replace, archive.
-- Google Calendar per R8. Separate OAuth client; scope `calendar.events` only; refresh token stored encrypted in its own collection. Create the event on start, patch its end on stop and on edits, delete on delete. One event per session. Breaks are not sent to Calendar by default (a setting can enable them). Store `googleCalendarEventId` and `googleCalendarId` on the session. Test in a desktop browser first.
+- Google Calendar via the shared connection in [`schedule-accuracy.md`](schedule-accuracy.md) Part 3 (replaces "separate OAuth client; refresh token stored encrypted in its own collection"); scopes `calendar.events` + `calendar.calendarlist.readonly`. Create the event on start, patch its end on stop and on edits, delete on delete. One event per session. Breaks are not sent to Calendar by default (a setting can enable them). Store `googleCalendarEventId` and `googleCalendarId` on the session. Test in a desktop browser first.
 
 **Phase 3: Pomodoro.** `workPreferences` collection. Focus/short/long modes (25/5, 50/10, custom), countdown ring with the target color states, auto-start or wait for the next block, long break every N focus blocks. Sessions get `pomodoroType`.
 

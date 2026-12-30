@@ -9,6 +9,7 @@ import Header from "@/components/Header";
 import { ApiKeyBridge } from "@/lib/native/api-key-bridge";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
 import DeleteAccountForm from "@/components/DeleteAccountForm";
+import GoogleCalendarCard from "@/components/GoogleCalendarCard";
 
 interface Props {
   name: string;
@@ -79,6 +80,9 @@ export default function ProfileView({ name, email, today, skipAuth, hasPassword,
               <ChevronRight size={18} className="text-muted flex-shrink-0" />
             </Link>
           )}
+
+          {/* Google Calendar — renders nothing for non-Google accounts */}
+          {!skipAuth && <GoogleCalendarCard />}
 
           {/* Change password — only for accounts with a password set */}
           {hasPassword && (
