@@ -15,6 +15,7 @@ import VirtueCheckIn from "@/models/VirtueCheckIn";
 import AppIntentLink from "@/models/AppIntentLink";
 import HabitTemplate from "@/models/HabitTemplate";
 import { disconnectCalendar } from "@/lib/google/connection";
+import EventMark from "@/models/EventMark";
 
 export const dynamic = "force-dynamic";
 
@@ -59,6 +60,7 @@ export async function DELETE(req: NextRequest) {
     VirtueCheckIn.deleteMany({ userId }),
     AppIntentLink.deleteMany({ userId }),
     HabitTemplate.deleteMany({ createdBy: userId }),
+    EventMark.deleteMany({ userId }), // CalendarEvent cache is cleared by disconnectCalendar below
   ]);
 
   // Revoke the Google Calendar grant (best effort) and drop its settings

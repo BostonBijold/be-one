@@ -11,6 +11,7 @@ import {
   resolveSessionTarget,
   serializeSession,
 } from "@/lib/work/sessions";
+import { retryPendingCalendarSyncs, syncSessionToCalendar } from "@/lib/work/calendar-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,9 @@ export const GET = workRoute(async ({ req, userId }) => {
   const from = parseDate(params.get("from"), "from");
   const to = parseDate(params.get("to"), "to");
   if (from >= to) throw new WorkRequestError(400, "from must be before to.");
+
+  // Google Calendar write-back retries ride along on the list load.
+  await retryPendingCalendarSyncs(userId);
 
   const sessions = await WorkSession.find({ userId, startTime: { $gte: from, $lt: to } })
     .sort({ startTime: 1 })
@@ -53,5 +57,6 @@ export const POST = workRoute(async ({ req, userId }) => {
     source: "manual",
     timeZone,
   });
+  await syncSessionToCalendar(userId, session._id);
   return NextResponse.json(serializeSession(session), { status: 201 });
 });

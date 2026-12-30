@@ -12,6 +12,7 @@ import VirtueCheckInModal from "@/components/VirtueCheckInModal";
 import AddHabitSheet from "@/components/AddHabitSheet";
 import TodoSection, { type TodoEntry } from "@/components/TodoSection";
 import EditTodoSheet from "@/components/EditTodoSheet";
+import EventsSection from "@/components/EventsSection";
 import FABTaskSheet from "@/components/FABTaskSheet";
 import type { LogState } from "@/models/RoutineLog";
 import type { RowItem } from "@/components/RoutineItemRow";
@@ -823,6 +824,9 @@ export default function RoutinesView({
               onEdit={setEditingTodo}
               onAdd={() => setAddTodoOpen(true)}
             />
+
+            {/* Google Calendar events — renders nothing unless connected (docs/features/schedule-accuracy.md) */}
+            <EventsSection selectedDate={selectedDate} />
 
             {/* Standalone habits section */}
             {(habitGroups.length > 0) && (

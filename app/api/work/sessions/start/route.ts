@@ -8,6 +8,7 @@ import {
   serializeSession,
   stopSessionIfRunning,
 } from "@/lib/work/sessions";
+import { syncSessionsToCalendar } from "@/lib/work/calendar-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +51,10 @@ export const POST = workRoute(async ({ req, userId }) => {
       throw new WorkRequestError(409, "Another session just started. Try again.");
     }
   }
+
+  // Google Calendar write-back: create the new session's event and set the
+  // real end on the one that was just stopped. Never fails the request.
+  await syncSessionsToCalendar(userId, [result.session._id, result.stopped?._id]);
 
   return NextResponse.json(
     {

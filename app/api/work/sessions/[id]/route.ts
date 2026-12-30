@@ -12,6 +12,7 @@ import {
   parseNotes,
   serializeSession,
 } from "@/lib/work/sessions";
+import { deleteSessionEvent, syncSessionToCalendar } from "@/lib/work/calendar-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,7 @@ export const PATCH = workRoute<Ctx>(async ({ req, userId, ctx }) => {
   }
 
   await session.save();
+  await syncSessionToCalendar(userId, session._id);
   return NextResponse.json(serializeSession(session));
 });
 
@@ -75,7 +77,10 @@ export const PATCH = workRoute<Ctx>(async ({ req, userId, ctx }) => {
 export const DELETE = workRoute<Ctx>(async ({ userId, ctx }) => {
   const { id } = ctx.params;
   if (!isValidObjectId(id)) throw new WorkRequestError(404, "Session not found.");
-  const deleted = await WorkSession.findOneAndDelete({ _id: id, userId }).lean();
+  const deleted = await WorkSession.findOneAndDelete({ _id: id, userId }).lean<{
+    _id: unknown; googleCalendarId?: string | null; googleCalendarEventId?: string | null;
+  }>();
   if (!deleted) throw new WorkRequestError(404, "Session not found.");
+  await deleteSessionEvent(userId, deleted);
   return NextResponse.json({ ok: true });
 });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongoose";
 import CalendarConnection from "@/models/CalendarConnection";
+import CalendarEvent from "@/models/CalendarEvent";
 import {
   CalendarNotConnectedError,
   CalendarReconnectError,
@@ -51,11 +52,29 @@ export async function getCalendarStatus(userId: string): Promise<CalendarStatus>
   };
 }
 
-/** Revoke at Google, strip tokens, drop settings. Event-mark history (Phase 2) is kept. */
+/**
+ * Where /work writes sessions, or null when write-back is off / not connected.
+ * Lives here (not in lib/work) so /work only ever imports lib/google/*.
+ */
+export async function getWorkCalendarId(userId: string): Promise<string | null> {
+  await connectDB();
+  const conn = await CalendarConnection.findOne({ userId }).select("workCalendarId").lean<{ workCalendarId: string | null }>();
+  return conn?.workCalendarId ?? null;
+}
+
+export async function hasCalendarConnection(userId: string): Promise<boolean> {
+  await connectDB();
+  return !!(await CalendarConnection.exists({ userId }));
+}
+
+/** Revoke at Google, strip tokens, drop settings and the event cache. EventMark history is kept. */
 export async function disconnectCalendar(userId: string): Promise<void> {
   await revokeCalendarGrant(userId);
   await connectDB();
-  await CalendarConnection.deleteOne({ userId });
+  await Promise.all([
+    CalendarConnection.deleteOne({ userId }),
+    CalendarEvent.deleteMany({ userId }),
+  ]);
 }
 
 /** Maps calendar-layer errors to API responses; rethrows anything else. */

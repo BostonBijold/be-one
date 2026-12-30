@@ -50,6 +50,10 @@ The count line above the bar also switches source for the 7-day view — it read
 
 `avgStartMinutesUtc` is a group's average earliest `startedAt` across days it was logged, still in UTC minutes-since-midnight — the client (`utcMinsToLocalTime`) converts using the browser's own timezone offset, the same UTC-storage/local-display split used throughout the timer system (see [timer.md](timer.md)).
 
+## Schedule accuracy card
+
+`components/ScheduleAccuracyCard.tsx` sits above Routine Performance and fetches its own data (`GET /api/calendar/accuracy`, not `/api/analytics`). It shows this week vs. last week (Monday–Sunday), regardless of the 7d/30d toggle, and renders nothing unless Google Calendar is connected. See [`schedule-accuracy.md`](schedule-accuracy.md).
+
 ## Files
 
 - `app/api/analytics/route.ts` — all aggregation; `getDates` (7-day fixed week vs. 30-day trailing), `elapsedDates` denominator handling, per-habit `weeklyProgress`.

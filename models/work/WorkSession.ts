@@ -2,6 +2,9 @@ import mongoose, { Schema, Document, model, models } from "mongoose";
 
 export type WorkSessionSource = "timer" | "manual";
 export type WorkPomodoroType = "focus" | "short" | "long";
+// Google Calendar write-back (docs/features/schedule-accuracy.md, Part 3).
+// null = write-back was off when the session was last saved.
+export type WorkCalendarSyncState = "synced" | "pending" | "failed" | null;
 
 export interface IWorkSession extends Document {
   userId: string;
@@ -15,6 +18,10 @@ export interface IWorkSession extends Document {
   source: WorkSessionSource;
   pomodoroType: WorkPomodoroType | null; // reserved for Phase 3
   timeZone: string;        // IANA name from the client; hour-of-day reports need it
+  googleCalendarId: string | null;
+  googleCalendarEventId: string | null;
+  calendarSyncState: WorkCalendarSyncState;
+  calendarSyncAttempts: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -35,11 +42,17 @@ const WorkSessionSchema = new Schema<IWorkSession>(
     source: { type: String, enum: ["timer", "manual"], required: true },
     pomodoroType: { type: String, enum: ["focus", "short", "long", null], default: null },
     timeZone: { type: String, required: true },
+    googleCalendarId: { type: String, default: null },
+    googleCalendarEventId: { type: String, default: null },
+    calendarSyncState: { type: String, enum: ["synced", "pending", "failed", null], default: null },
+    calendarSyncAttempts: { type: Number, default: 0 },
   },
   { timestamps: true, collection: "worksessions" }
 );
 
 WorkSessionSchema.index({ userId: 1, startTime: -1 });
+// Retry sweep for Calendar write-back; sparse in practice (only pending rows).
+WorkSessionSchema.index({ userId: 1, calendarSyncState: 1 });
 // One running session per user, enforced by the database so two tabs can't
 // start two sessions.
 WorkSessionSchema.index(

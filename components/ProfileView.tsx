@@ -82,7 +82,7 @@ export default function ProfileView({ name, email, today, skipAuth, hasPassword,
           )}
 
           {/* Google Calendar — renders nothing for non-Google accounts */}
-          {!skipAuth && <GoogleCalendarCard />}
+          {!skipAuth && <GoogleCalendarCard canUseWork={canUseWork} />}
 
           {/* Change password — only for accounts with a password set */}
           {hasPassword && (

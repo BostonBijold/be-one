@@ -96,6 +96,10 @@ History is preserved automatically — `RoutineLog` keys on `{ userId, routineIt
 
 Tapping "Start Routine"/"Continue Routine" on a group (not shown for Habit groups) opens `components/RoutineSession.tsx`, which steps through that group's items one at a time in a single full-screen flow rather than expanding rows individually. Each item gets its own server-side `in_progress` record as it becomes current, and closing the session mid-item flushes that item's progress rather than discarding it — full mechanics in [timer.md](timer.md).
 
+## Google Calendar events section
+
+When Google Calendar is connected, `components/EventsSection.tsx` renders the selected day's calendar events after the To-Dos block, each marked Yes / No / Cancelled. These events never count toward the X/Y progress counter. See [`schedule-accuracy.md`](schedule-accuracy.md).
+
 ## Files
 
 - `app/(app)/routines/page.tsx` — server component: auth, seeding, loads groups/items/logs for the selected date.

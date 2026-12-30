@@ -38,7 +38,8 @@ function ConnectButton({ label }: { label: string }) {
   );
 }
 
-export default function GoogleCalendarCard() {
+// canUseWork: show the /work write-back picker (admin-only, same gate as /work).
+export default function GoogleCalendarCard({ canUseWork = false }: { canUseWork?: boolean }) {
   const [status, setStatus] = useState<Status | null>(null);
   const [calendars, setCalendars] = useState<Calendar[] | null>(null);
   const [calendarsError, setCalendarsError] = useState(false);
@@ -86,6 +87,31 @@ export default function GoogleCalendarCard() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ readCalendarIds: next }),
+      });
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setStatus(prev);
+        applyError(body.error);
+      } else {
+        setStatus(body as Status);
+      }
+    } catch {
+      setStatus(prev);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const setWorkCalendar = async (id: string | null) => {
+    if (!status || saving) return;
+    const prev = status;
+    setStatus({ ...status, workCalendarId: id });
+    setSaving(true);
+    try {
+      const r = await fetch("/api/calendar/connection", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workCalendarId: id }),
       });
       const body = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -190,6 +216,29 @@ export default function GoogleCalendarCard() {
                 );
               })}
             </ul>
+          )}
+
+          {canUseWork && calendars && (
+            <div className="mb-4">
+              <label htmlFor="work-calendar" className="block font-body text-xs text-muted mb-2">
+                Write /work sessions to
+              </label>
+              <select
+                id="work-calendar"
+                value={status.workCalendarId ?? ""}
+                onChange={(e) => setWorkCalendar(e.target.value || null)}
+                disabled={saving}
+                className="w-full bg-bg border border-border rounded-lg px-3 min-h-[44px] font-body text-sm text-text outline-none focus:border-border-light"
+              >
+                <option value="">Off</option>
+                {calendars.filter((c) => c.writable).map((c) => (
+                  <option key={c.id} value={c.id}>{c.summary}</option>
+                ))}
+              </select>
+              <p className="t-meta mt-1.5">
+                Only new sessions go to the chosen calendar. Breaks aren&apos;t written.
+              </p>
+            </div>
           )}
 
           {confirmDisconnect ? (

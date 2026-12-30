@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import ScheduleAccuracyCard from "@/components/ScheduleAccuracyCard";
 import { useRouter } from "next/navigation";
 import HabitIcon from "@/components/HabitIcon";
 import type { WeeklyProgress, DayBreakdown } from "@/lib/routine-progress";
@@ -371,6 +372,9 @@ export default function AnalyticsContent() {
           </button>
         </div>
       </div>
+
+      {/* Google Calendar schedule accuracy — independent of the 7d/30d toggle; renders nothing unless connected */}
+      <ScheduleAccuracyCard />
 
       {loading && (
         <div className="flex flex-col gap-3">

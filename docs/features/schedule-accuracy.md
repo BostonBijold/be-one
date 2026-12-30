@@ -2,9 +2,13 @@
 
 # Google Calendar: Schedule Accuracy + Work Write-back
 
-> **Status (Dec 30 2026): Phase 1 (connection) BUILT, not yet verified against real Google. Phases 2–4 PLANNED.** Part 1 below describes the code as built. Parts 2–3 are still the plan. As each phase ships, rewrite its section to match what was built and flag anything that changed.
+> **Status (Dec 30 2026): Phases 1–3 (connection, schedule accuracy, `/work` write-back) BUILT, not yet verified against real Google. Phase 4 (release prep) PLANNED.** Parts 1–3 below describe the code as built. As each phase ships, rewrite its section to match what was built and flag anything that changed.
 >
 > **Phase 1 files:** `models/CalendarConnection.ts`, `lib/google/token.ts` (scopes, `getGoogleAccount`, `saveCalendarGrant`, `getGoogleAccessToken`, `revokeCalendarGrant`), `lib/google/calendar.ts` (`googleCalendarFetch`, `listCalendars`), `lib/google/connection.ts` (`getCalendarStatus`, `disconnectCalendar`, `calendarErrorResponse`), `lib/calendar-actions.ts` (`connectGoogleCalendarAction` server action), `app/api/calendar/connection/route.ts`, `app/api/calendar/calendars/route.ts`, `components/GoogleCalendarCard.tsx` (mounted in `ProfileView`), the `events.signIn` hook in `lib/auth.ts`, and Calendar cleanup in `app/api/user/delete-account/route.ts`.
+>
+> **Phase 2 files:** `models/CalendarEvent.ts`, `models/EventMark.ts`, `lib/calendar/dates.ts` (time-zone helpers, `MARK_WINDOW_MS`), `lib/calendar/sync.ts` (`syncCalendarEvents`, `syncWindow`), `lib/calendar/events.ts` (`getDayEvents`, `getAccuracy`, `isWithinMarkWindow`), `listEvents` in `lib/google/calendar.ts`, `app/api/calendar/events/route.ts`, `app/api/calendar/events/mark/route.ts`, `app/api/calendar/accuracy/route.ts`, `components/EventsSection.tsx` (mounted in `RoutinesView` after `TodoSection`), and `components/ScheduleAccuracyCard.tsx` (mounted at the top of `AnalyticsContent`).
+>
+> **Phase 3 files:** `lib/work/calendar-sync.ts`, `insertEvent`/`patchEvent`/`deleteEvent` in `lib/google/calendar.ts`, `getWorkCalendarId`/`hasCalendarConnection` in `lib/google/connection.ts`, four new fields plus a retry index on `models/work/WorkSession.ts`, hooks in the five `app/api/work/sessions/**` routes, and the admin-only work-calendar picker in `GoogleCalendarCard` (`canUseWork` prop).
 
 Two features share one Google Calendar connection:
 
@@ -135,6 +139,14 @@ The brief suggested Google's incremental `syncToken`. **v1 doesn't use it:** a s
 
 Using `syncToken` with a pinned window is a possible later optimization. It isn't needed at single-user scale.
 
+**As built, also:**
+- **Event types** are filtered in code (keep `default`/`focusTime`) rather than with Google's `eventTypes` param, because minimal cancelled instances may not carry an `eventType`.
+- **Cancelled instances** of a series are often minimal (id, status, `recurringEventId`, `originalStartTime`). They're upserted with `originalStartTime` as `start`, and keep their previously cached title. If never cached before, the title is "(Cancelled event)".
+- **A cancelled one-off** (no `recurringEventId`) means the event was deleted, so it's dropped.
+- **Untracked calendars:** every sync first deletes cache rows for calendars no longer in `readCalendarIds`, even when throttled.
+- **Failed calendars:** a calendar that fails with a Google API error (deleted, access removed) is skipped, and its cache rows are left alone. The response sets `syncError: true`. Reconnect errors still propagate.
+- **Accuracy route sync:** `GET /api/calendar/accuracy` also runs the throttled sync, so its unmarked count is current.
+
 ### `CalendarEvent` model: cache that follows Google
 
 ```ts
@@ -216,12 +228,21 @@ A "Schedule accuracy" card: this week's % next to last week's %, the change betw
 | `PATCH /api/work/sessions/[id]` | `patchEvent` with the new times, label and notes. If `isBreak` flipped, insert or delete instead. |
 | `DELETE /api/work/sessions/[id]` | `deleteEvent`. Google returning 404/410 counts as success. |
 
+**As built:**
+- **One reconcile function.** `syncSessionToCalendar(userId, sessionId)` makes the session's Google event match the session: delete it if the session became a break, patch it if it exists, create it if write-back is on and none exists, otherwise do nothing. Every route calls this same function, so start, stop, edit, manual entry and retry share one code path.
+- **Existing events follow their session.** They keep being patched in their own calendar, even after write-back is turned off or pointed at a different calendar.
+- **Running placeholder end** is `max(start + 15 min, now)`, so an edit or retry while running never writes an end in the past.
+- **Reminders** are off on written events (`reminders.useDefault: false`), so there's no notification for an event that already started.
+- **Concurrent creates.** The create path claims the session with a conditional update (`googleCalendarEventId: null`). If another call won, the duplicate event is deleted.
+- **Disconnected or reconnect-needed errors** mark the session `pending` without using up a retry attempt. If there's no connection at all and nothing was ever written, the state is just `null`.
+
 ### Session fields (`models/work/WorkSession.ts`)
 
 ```ts
 googleCalendarId: string | null,
 googleCalendarEventId: string | null,
 calendarSyncState: "synced" | "pending" | "failed" | null,   // null = write-back off when the session was saved
+calendarSyncAttempts: number,                                // failed after 3
 ```
 
 ### Failure handling: the session always wins
@@ -266,7 +287,7 @@ No new environment variables. The feature reuses `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_S
 
 ### Account deletion (`app/api/user/delete-account/route.ts`)
 
-Revoke the Google token (best effort), then purge `CalendarConnection`, `CalendarEvent` and `EventMark` by `userId`. (The existing route already deletes `accounts`.) **Phase 1 done:** the route calls `disconnectCalendar` (revoke + drop `CalendarConnection`) before deleting `accounts`. The `CalendarEvent`/`EventMark` purges come with Phase 2.
+Revoke the Google token (best effort), then purge `CalendarConnection`, `CalendarEvent` and `EventMark` by `userId`. (The existing route already deletes `accounts`.) **Done:** the route deletes `EventMark`s alongside the other collections, then calls `disconnectCalendar` (revoke, drop `CalendarConnection` and the `CalendarEvent` cache) before deleting `accounts`. Plain Disconnect also clears the cache but keeps `EventMark` history.
 
 > Spotted while planning: that route doesn't delete `worksessions` or `workcategories` either. It's admin-only data today, but it should be fixed in the same change.
 
@@ -278,11 +299,11 @@ Revoke the Google token (best effort), then purge `CalendarConnection`, `Calenda
 |---|---|
 | Event moved after marking | Today view shows the new time. The mark keeps its original `scheduledStart`/`date` snapshot, so the score doesn't move. |
 | Event moved before marking | Follows Google. It just shows at the new time. |
-| Whole series deleted | Unmarked occurrences drop out of the cache. Marked ones keep their history and show as `removed` on their day. |
+| Whole series deleted | Unmarked occurrences drop out of the cache. Marked ones keep their history and show as `removed` on their day. **As built:** with `showDeleted`, Google may report the instances as cancelled instead of omitting them. They then show as "Cancelled in Google" (unscored), not as dropped. |
 | Single occurrence cancelled in Google | Shows as Cancelled automatically. Not scored, not counted as unmarked. |
 | Time zone change / travel | `date` is computed from the `tz` the client sends at sync time. Each sync recomputes `date` for cached events. Marks keep the `date` they had when marked. |
 | Overlapping events | All are listed in start order and marked independently. No conflict logic in v1. |
-| Calendar removed from "Calendars to track" | Its cache rows are deleted on the next sync. Its marks stay in history and still count toward past weeks. |
+| Calendar removed from "Calendars to track" | Its cache rows are deleted on the next sync. Its marks stay in history and still count toward past weeks. On its day, a marked event shows read-only as "No longer in your tracked calendars." |
 | Declined after accepting | Next sync skips it, so it drops from the cache. An existing mark stays. |
 | Refresh token expires (Testing 7-day limit) | `needsReconnect` is set. The Today section, the Profile card and `/work` all keep working without Calendar. `/work` sessions queue as `pending` and sync after reconnect. |
 | Connect picks a different Google account | Prevented by `login_hint`, made visible by showing `googleEmail` on the card. See "Saving tokens." |

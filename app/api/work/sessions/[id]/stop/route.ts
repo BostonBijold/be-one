@@ -9,6 +9,7 @@ import {
   serializeSession,
   stopSessionIfRunning,
 } from "@/lib/work/sessions";
+import { syncSessionToCalendar } from "@/lib/work/calendar-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -37,5 +38,6 @@ export const POST = workRoute<Ctx>(async ({ req, userId, ctx }) => {
   // Lost a race with another tab's stop: return what that stop recorded.
   const result = stopped ?? (await WorkSession.findOne({ _id: id, userId }).lean());
   if (!result) throw new WorkRequestError(404, "Session not found.");
+  if (stopped) await syncSessionToCalendar(userId, session._id);
   return NextResponse.json(serializeSession(result as unknown as Serializable));
 });

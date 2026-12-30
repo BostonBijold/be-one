@@ -6,7 +6,7 @@ A browser-only experiment for tracking time at work: tap a category, a timer run
 
 ## Isolation
 
-All work code lives in `app/(work)/work/`, `app/api/work/`, `components/work/`, `lib/work/`, and `models/work/`. Nothing outside those paths imports from them. Work code imports only `lib/mongoose.ts`, `lib/auth.ts`, and `lib/admin.ts` from the rest of the app, plus Tailwind tokens and the root layout's fonts. Shared UI is copied, not imported, so the ring and sheet here are copies of the patterns in `TimerScreen.tsx` and `AddHabitSheet.tsx`.
+All work code lives in `app/(work)/work/`, `app/api/work/`, `components/work/`, `lib/work/`, and `models/work/`. Nothing outside those paths imports from them. Work code imports only `lib/mongoose.ts`, `lib/auth.ts`, `lib/admin.ts`, and (for Google Calendar write-back) `lib/google/*` from the rest of the app. `lib/google` never imports from `lib/work`. Beyond those, plus Tailwind tokens and the root layout's fonts. Shared UI is copied, not imported, so the ring and sheet here are copies of the patterns in `TimerScreen.tsx` and `AddHabitSheet.tsx`.
 
 The work timer is independent of the routine timer: starting one never stops the other.
 
@@ -38,7 +38,8 @@ Two work-only collections hold everything. No existing collection is touched.
 **`worksessions`** (`models/work/WorkSession.ts`): `userId`, `categoryId`, `label`, `isBreak`, `startTime`, `endTime`, `durationSeconds`, `notes`, `source`, `pomodoroType` (reserved for Phase 3), `timeZone`.
 - `label` and `isBreak` are denormalized, so reports survive category changes.
 - `timeZone` is the client's IANA name, kept for Phase 4's hour-of-day report.
-- Indexes: `{ userId, startTime: -1 }`, and `one_running_session_per_user`, which is unique on `{ userId }` where `endTime` is null.
+- `googleCalendarId`, `googleCalendarEventId`, `calendarSyncState` (`synced`/`pending`/`failed`/null), `calendarSyncAttempts`: Google Calendar write-back, see below.
+- Indexes: `{ userId, startTime: -1 }`, `{ userId, calendarSyncState }` (retry sweep), and `one_running_session_per_user`, which is unique on `{ userId }` where `endTime` is null.
 
 `userId` on `WorkSession` deliberately omits `RoutineLog`'s `index: true`. That would create a plain index with the default name `userId_1`, and a conflict with the partial index would fail silently, since auto-index failures don't fail requests. `POST /sessions/start` also awaits `WorkSession.init()`, so a failed index build surfaces as an error.
 
@@ -108,6 +109,10 @@ The ring is 288px at `lg` when the window is at least 800px tall, and 240px when
 
 Times in the Today list follow the browser's locale, as the native time inputs do.
 
+## Google Calendar write-back
+
+When an admin picks a "Write /work sessions to" calendar on the Profile card, every non-break session becomes one Google event, through the shared connection in [`schedule-accuracy.md`](schedule-accuracy.md) (Part 3 has the full rules). `lib/work/calendar-sync.ts`'s `syncSessionToCalendar` is one idempotent reconcile function, called after the Mongo write in start (for both the new and the just-stopped session), stop, PATCH and manual entry. DELETE calls `deleteSessionEvent`. A Google failure never fails the request: the session goes `pending`, and `GET /api/work/sessions` retries up to 5 pending sessions per load (3 attempts each, then `failed`). Edits made in Google are not pulled back.
+
 ## Files
 
 | File | Purpose |
@@ -128,6 +133,7 @@ Times in the Today list follow the browser's locale, as the native time inputs d
 | `lib/work/sessions.ts` | Server validation, overlap check, conditional stop, serialization |
 | `lib/work/categories.ts` | Server validation, label uniqueness check, serialization for categories |
 | `lib/work/seed.ts` | Default categories |
+| `lib/work/calendar-sync.ts` | Google Calendar write-back: reconcile, retry sweep, delete |
 
 ## Known gaps
 

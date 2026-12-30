@@ -58,6 +58,106 @@ interface CalendarListResponse {
   nextPageToken?: string;
 }
 
+/** The subset of a Google event resource schedule accuracy reads. */
+export interface GoogleEvent {
+  id: string;
+  status?: "confirmed" | "tentative" | "cancelled";
+  summary?: string;
+  recurringEventId?: string;
+  eventType?: string;
+  start?: { dateTime?: string; date?: string; timeZone?: string };
+  end?: { dateTime?: string; date?: string; timeZone?: string };
+  // Present on (often minimal) cancelled instances of a recurring series.
+  originalStartTime?: { dateTime?: string; date?: string };
+  attendees?: { self?: boolean; responseStatus?: string }[];
+  extendedProperties?: { private?: Record<string, string> };
+}
+
+interface EventsListResponse {
+  items?: GoogleEvent[];
+  nextPageToken?: string;
+}
+
+/**
+ * Every occurrence in [timeMin, timeMax), with recurring series expanded into
+ * single instances and cancelled instances included (showDeleted). Event types
+ * are filtered by the caller — Google's eventTypes param is avoided because
+ * minimal cancelled instances may not carry an eventType.
+ */
+export async function listEvents(
+  userId: string,
+  calendarId: string,
+  window: { timeMin: Date; timeMax: Date }
+): Promise<GoogleEvent[]> {
+  const out: GoogleEvent[] = [];
+  let pageToken: string | undefined;
+  do {
+    const qs = new URLSearchParams({
+      singleEvents: "true",
+      showDeleted: "true",
+      timeMin: window.timeMin.toISOString(),
+      timeMax: window.timeMax.toISOString(),
+      maxResults: "2500",
+    });
+    if (pageToken) qs.set("pageToken", pageToken);
+    const data = await readJson<EventsListResponse>(
+      await googleCalendarFetch(userId, `/calendars/${encodeURIComponent(calendarId)}/events?${qs}`),
+      "Events list"
+    );
+    out.push(...(data.items ?? []));
+    pageToken = data.nextPageToken;
+  } while (pageToken);
+  return out;
+}
+
+/** Body for events Be One writes (/work sessions). */
+export interface GoogleEventWrite {
+  summary: string;
+  description: string;
+  start: { dateTime: string; timeZone: string };
+  end: { dateTime: string; timeZone: string };
+  extendedProperties: { private: Record<string, string> };
+  reminders: { useDefault: boolean };
+}
+
+const eventsPath = (calendarId: string, eventId?: string) =>
+  `/calendars/${encodeURIComponent(calendarId)}/events${eventId ? `/${encodeURIComponent(eventId)}` : ""}`;
+
+export async function insertEvent(
+  userId: string, calendarId: string, body: GoogleEventWrite, signal?: AbortSignal
+): Promise<{ id: string }> {
+  return readJson<{ id: string }>(
+    await googleCalendarFetch(userId, eventsPath(calendarId), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    }),
+    "Event insert"
+  );
+}
+
+export async function patchEvent(
+  userId: string, calendarId: string, eventId: string, body: Partial<GoogleEventWrite>, signal?: AbortSignal
+): Promise<void> {
+  await readJson<unknown>(
+    await googleCalendarFetch(userId, eventsPath(calendarId, eventId), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    }),
+    "Event patch"
+  );
+}
+
+/** Deletes an event; already-gone (404/410) counts as success. */
+export async function deleteEvent(userId: string, calendarId: string, eventId: string, signal?: AbortSignal): Promise<void> {
+  const res = await googleCalendarFetch(userId, eventsPath(calendarId, eventId), { method: "DELETE", signal });
+  if (res.ok || res.status === 404 || res.status === 410) return;
+  await readJson<unknown>(res, "Event delete");
+}
+
 export async function listCalendars(userId: string): Promise<GoogleCalendar[]> {
   const out: GoogleCalendar[] = [];
   let pageToken: string | undefined;
