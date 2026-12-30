@@ -12,9 +12,6 @@ import VirtueCheckInModal from "@/components/VirtueCheckInModal";
 import AddHabitSheet from "@/components/AddHabitSheet";
 import TodoSection, { type TodoEntry } from "@/components/TodoSection";
 import EditTodoSheet from "@/components/EditTodoSheet";
-import EventsSection from "@/components/EventsSection";
-import DayTimeline from "@/components/DayTimeline";
-import { useCalendarDay } from "@/lib/useCalendarDay";
 import FABTaskSheet from "@/components/FABTaskSheet";
 import type { LogState } from "@/models/RoutineLog";
 import type { RowItem } from "@/components/RoutineItemRow";
@@ -56,6 +53,9 @@ interface Props {
   autoStartNext?: boolean;
   autoAddHabit?: boolean;
   autoResumeTimer?: boolean;
+  // From the Schedule page's Start button: open this group's Routine Session
+  // at its first not-done item, exactly like tapping Start Routine here.
+  autoStartGroupId?: string | null;
 }
 
 interface ActiveSession {
@@ -71,11 +71,10 @@ export default function RoutinesView({
   autoStartNext = false,
   autoAddHabit = false,
   autoResumeTimer = false,
+  autoStartGroupId = null,
 }: Props) {
   const router = useRouter();
   const [selectedDate, setSelectedDate] = useState(today);
-  // Google Calendar events for the selected day — shared by DayTimeline and EventsSection.
-  const calendarDay = useCalendarDay(selectedDate);
   const prevTodayRef = useRef(today);
   const [virtue, setVirtue] = useState(initialVirtue);
   const [virtueOpen, setVirtueOpen] = useState(false);
@@ -167,6 +166,17 @@ export default function RoutinesView({
     if (autoAddHabit) {
       const target = habitGroups[0];
       if (target) setAddHabitGroup({ id: target._id, name: target.name });
+      router.replace("/routines");
+    }
+    if (autoStartGroupId) {
+      const group = routineGroups.find((g) => g._id === autoStartGroupId);
+      if (group) {
+        // Same start rule as RoutineGroupCard's Start Routine button.
+        const logsMap = Object.fromEntries(initialLogs.map((l) => [l.routineItemId, l]));
+        const visible = group.items.filter((i) => isItemVisibleOn(i, today));
+        const startIndex = Math.max(0, visible.findIndex((i) => logsMap[i._id]?.state !== "done"));
+        if (visible.length > 0) setActiveSession({ group, startIndex });
+      }
       router.replace("/routines");
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -797,9 +807,6 @@ export default function RoutinesView({
               </div>
             </div>
 
-            {/* Day Plan: routines and calendar events lined up by time — renders nothing unless connected */}
-            <DayTimeline groups={routineGroups} selectedDate={selectedDate} today={today} calendar={calendarDay.data} />
-
             {/* Routine groups (morning / afternoon / evening) */}
             <div className="space-y-8">
               {routineGroups.map((group) => (
@@ -830,15 +837,6 @@ export default function RoutinesView({
               onDelete={handleDeleteTodo}
               onEdit={setEditingTodo}
               onAdd={() => setAddTodoOpen(true)}
-            />
-
-            {/* Google Calendar events — renders nothing unless connected (docs/features/schedule-accuracy.md) */}
-            <EventsSection
-              data={calendarDay.data}
-              refreshing={calendarDay.refreshing}
-              pendingKey={calendarDay.pendingKey}
-              onRefresh={calendarDay.refresh}
-              onMark={calendarDay.setMark}
             />
 
             {/* Standalone habits section */}

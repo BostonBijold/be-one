@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { ListChecks, Target, BarChart3, ScrollText } from "lucide-react";
+import { ListChecks, Target, BarChart3, ScrollText, CalendarDays } from "lucide-react";
 import HabitIcon from "@/components/HabitIcon";
-import QuoteScreen from "@/components/QuoteScreen";
 import { ROUTINE_LOG_CHANGED_EVENT } from "@/lib/routine-log-events";
 
 const LEFT_TABS = [
@@ -41,7 +39,6 @@ function fmtClock(totalSeconds: number) {
 export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
-  const [quoteOpen, setQuoteOpen] = useState(false);
   const [activeTimer, setActiveTimer] = useState<ActiveTimer | null>(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
 
@@ -112,10 +109,13 @@ export default function BottomNav() {
     }
   };
 
+  // The FAB is the Schedule home (docs/features/schedule.md). A running timer
+  // is resumed from the pill above it; the on-demand quote moved to the
+  // Header logo.
   const handleFabClick = () => {
-    if (activeTimer) { handleResumeTimer(); return; }
-    setQuoteOpen(true);
+    if (pathname !== "/schedule") router.push("/schedule");
   };
+  const onSchedule = pathname === "/schedule";
 
   const elapsedSeconds = activeTimer
     ? (activeTimer.pausedSeconds ?? 0) + Math.floor((nowTick - new Date(activeTimer.startedAt).getTime()) / 1000)
@@ -138,10 +138,6 @@ export default function BottomNav() {
 
   return (
     <>
-      {quoteOpen && (
-        <QuoteScreen mode="on-demand" onDismiss={() => setQuoteOpen(false)} />
-      )}
-
       {/* Nav bar */}
       <nav
         className="fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border"
@@ -168,22 +164,13 @@ export default function BottomNav() {
           {/* FAB */}
           <button
             onClick={handleFabClick}
-            aria-label={activeTimer ? `Resume ${activeTimer.itemName}` : "Quote"}
-            className={`absolute left-1/2 -translate-x-1/2 -top-6 z-10 w-14 h-14 rounded-full border-4 border-bg shadow-lg flex items-center justify-center transition-all duration-200 ${
-              activeTimer ? "bg-amber" : "bg-olive"
+            aria-label="Schedule"
+            aria-current={onSchedule ? "page" : undefined}
+            className={`absolute left-1/2 -translate-x-1/2 -top-6 z-10 w-14 h-14 rounded-full border-4 shadow-lg flex items-center justify-center transition-all duration-200 bg-olive ${
+              onSchedule ? "border-olive-light" : "border-bg"
             }`}
           >
-            {activeTimer ? (
-              <HabitIcon name={activeTimer.itemIcon} size={26} className="text-bg relative" />
-            ) : (
-              <Image
-                src="/jackalope_transparent.png"
-                alt=""
-                width={40}
-                height={40}
-                priority
-              />
-            )}
+            <CalendarDays size={26} className="text-bg" strokeWidth={2.2} />
           </button>
 
           {/* Tabs */}

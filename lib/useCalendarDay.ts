@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-// One fetch of the selected day's Google Calendar events, shared by the Today
-// view's DayTimeline and EventsSection. See docs/features/schedule-accuracy.md.
+// The selected day's Google Calendar events plus marking, for the Schedule
+// page (components/ScheduleView.tsx). See docs/features/schedule.md.
 
 export type EventMark = "yes" | "no" | "cancelled";
 

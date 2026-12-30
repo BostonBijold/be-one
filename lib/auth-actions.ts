@@ -55,7 +55,7 @@ export async function signUpAction(formData: FormData): Promise<ActionResult> {
 export async function signInAction(formData: FormData): Promise<ActionResult> {
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
-  const redirectTo = String(formData.get("redirectTo") || "/routines");
+  const redirectTo = String(formData.get("redirectTo") || "/schedule");
 
   if (!email || !password) {
     return { error: "Enter your email and password." };

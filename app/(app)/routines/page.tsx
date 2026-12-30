@@ -21,7 +21,7 @@ const DEV_USER_ID = "dev-local-user";
 export default async function RoutinesPage({
   searchParams,
 }: {
-  searchParams?: { startNext?: string; addHabit?: string; date?: string; resumeTimer?: string };
+  searchParams?: { startNext?: string; addHabit?: string; date?: string; resumeTimer?: string; startGroup?: string };
 }) {
   const skipAuth = process.env.SKIP_AUTH === "true";
   const session = await auth();
@@ -183,6 +183,7 @@ export default async function RoutinesPage({
       autoStartNext={!!searchParams?.startNext}
       autoAddHabit={!!searchParams?.addHabit}
       autoResumeTimer={!!searchParams?.resumeTimer}
+      autoStartGroupId={searchParams?.startGroup ?? null}
     />
   );
 }

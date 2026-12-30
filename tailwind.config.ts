@@ -33,6 +33,11 @@ const config: Config = {
         // text/icon version of the same hue (≈4.8:1 on card).
         "blue-muted": "#3f6a87",
         "blue-light": "#6390b0",
+        // Schedule block fills (Dec 2026) — dark washes of olive / blue so a
+        // routine and an event read apart at a glance. Both stay darker than
+        // card-hover, so text / muted / dim keep their AA contrast on them.
+        "olive-wash": "#232a17",
+        "blue-wash": "#1b2630",
         // Borders
         border: "#38352a",
         "border-light": "#4d4a3c",

@@ -33,7 +33,7 @@ export default function WelcomePage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    router.prefetch("/routines");
+    router.prefetch("/schedule");
     const timer = setTimeout(() => setReady(true), READY_MS);
     return () => clearTimeout(timer);
   }, [router]);
@@ -73,7 +73,7 @@ export default function WelcomePage() {
         <ArrowButton
           label="Be one."
           disabled={!ready}
-          onClick={() => router.replace("/routines")}
+          onClick={() => router.replace("/schedule")}
           animate
           animationDelayMs={BEONE_DELAY_MS}
         />

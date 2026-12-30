@@ -6,7 +6,7 @@
 >
 > **Phase 1 files:** `models/CalendarConnection.ts`, `lib/google/token.ts` (scopes, `getGoogleAccount`, `saveCalendarGrant`, `getGoogleAccessToken`, `revokeCalendarGrant`), `lib/google/calendar.ts` (`googleCalendarFetch`, `listCalendars`), `lib/google/connection.ts` (`getCalendarStatus`, `disconnectCalendar`, `calendarErrorResponse`), `lib/calendar-actions.ts` (`connectGoogleCalendarAction` server action), `app/api/calendar/connection/route.ts`, `app/api/calendar/calendars/route.ts`, `components/GoogleCalendarCard.tsx` (mounted in `ProfileView`), the `events.signIn` hook in `lib/auth.ts`, and Calendar cleanup in `app/api/user/delete-account/route.ts`.
 >
-> **Phase 2 files:** `models/CalendarEvent.ts`, `models/EventMark.ts`, `lib/calendar/dates.ts` (time-zone helpers, `MARK_WINDOW_MS`), `lib/calendar/sync.ts` (`syncCalendarEvents`, `syncWindow`), `lib/calendar/events.ts` (`getDayEvents`, `getAccuracy`, `isWithinMarkWindow`), `listEvents` in `lib/google/calendar.ts`, `app/api/calendar/events/route.ts`, `app/api/calendar/events/mark/route.ts`, `app/api/calendar/accuracy/route.ts`, `components/EventsSection.tsx` (mounted in `RoutinesView` after `TodoSection`), and `components/ScheduleAccuracyCard.tsx` (mounted at the top of `AnalyticsContent`).
+> **Phase 2 files:** `models/CalendarEvent.ts`, `models/EventMark.ts`, `lib/calendar/dates.ts` (time-zone helpers, `MARK_WINDOW_MS`), `lib/calendar/sync.ts` (`syncCalendarEvents`, `syncWindow`), `lib/calendar/events.ts` (`getDayEvents`, `getAccuracy`, `isWithinMarkWindow`), `listEvents` in `lib/google/calendar.ts`, `app/api/calendar/events/route.ts`, `app/api/calendar/events/mark/route.ts`, `app/api/calendar/accuracy/route.ts`, the event marking UI (originally `components/EventsSection.tsx` on Routines; now the event sheet on the Schedule page, see [`schedule.md`](schedule.md)), and `components/ScheduleAccuracyCard.tsx` (mounted at the top of `AnalyticsContent`).
 >
 > **Phase 3 files:** `lib/work/calendar-sync.ts`, `insertEvent`/`patchEvent`/`deleteEvent` in `lib/google/calendar.ts`, `getWorkCalendarId`/`hasCalendarConnection` in `lib/google/connection.ts`, four new fields plus a retry index on `models/work/WorkSession.ts`, hooks in the five `app/api/work/sessions/**` routes, and the admin-only work-calendar picker in `GoogleCalendarCard` (`canUseWork` prop).
 
@@ -197,7 +197,10 @@ Marks live in their own collection so that re-syncing, dropping a removed event,
 
 **Accuracy query:** count `EventMark` docs with `isRepeatable: true` whose `date` falls in the week. `unmarked` = repeatable, non-cancelled `CalendarEvent`s in the week with `start <= now` and no mark.
 
-### Today view (Routines page)
+### Today view (Routines page) — SUPERSEDED
+
+> **Moved Dec 30 2026.** Events and their Yes / No / Cancelled marking now live on the Schedule page's hour grid and event sheet ([`schedule.md`](schedule.md)). `EventsSection` was deleted and Routines shows no calendar data. The rules below (states, marking window, reconnect) still apply there; the placement doesn't.
+
 
 - **Events section**, placed after the Todos block (between the Morning and Afternoon groups), shown only when connected and the day has events. It uses the date navigator's selected date.
 - **Rows:** start time (mono), title, a small repeat icon for repeatable events, and a three-way segmented control (Yes / No / Cancelled) with ≥44px tap targets.
@@ -294,15 +297,18 @@ A routine group's planned block on a given weekday runs from its `startTime` for
 - **Tagging and reminders.** Events are tagged `extendedProperties.private.beOneSource = "routine"`, so schedule accuracy skips them: routines keep their own tracking. Reminders are off.
 - **Deleted groups.** When a group is deleted, its series are ended on the next sync and its link is removed.
 - **Disconnect and account deletion** go through `lib/calendar/disconnect.ts` (`disconnectCalendarFully`). It ends every routine series first, while the token still works, then runs the normal disconnect. That code is kept out of `lib/google/connection.ts` so `/work`, which imports that file, never loads routine models.
-- **Failures.** A Google API error on one group is logged and retried on the next Today load. Reconnect errors surface the usual reconnect state.
+- **Failures.** A Google API error on one group is logged and retried on the next Schedule load (any `GET /api/calendar/events`). Reconnect errors surface the usual reconnect state.
 
-### Day Plan timeline (`components/DayTimeline.tsx`)
+### Day Plan timeline (`components/DayTimeline.tsx`) — REMOVED
+
+> **Replaced Dec 30 2026** by the Schedule page ([`schedule.md`](schedule.md)), which puts routines and events in one shared column set rather than two lanes. `DayTimeline` was deleted. The notes below are history.
+
 
 - **Placement:** at the top of the Today view, above the routine groups. It renders only when Calendar is connected and the day has at least one timed routine or event. It can be hidden with the Hide/Show toggle, which isn't remembered.
 - **Layout:** an hour-by-hour strip with routine blocks in the left lane (olive edge) and calendar events in the right (blue edge). Overlapping events share their lane side by side.
 - **Overlaps:** an event that overlaps a routine block gets a tobacco border and an "Overlaps Morning Routine" line, and the header shows "N overlaps."
 - **Times shown:** planned times only. No actual times from logs yet. A "now" line appears when viewing today.
-- **Data:** `lib/useCalendarDay.ts` does the one `/api/calendar/events` fetch, shared by `DayTimeline` and `EventsSection`.
+- **Data:** `lib/useCalendarDay.ts` did the one `/api/calendar/events` fetch. It's now used by `ScheduleView`.
 
 ### Known gaps
 

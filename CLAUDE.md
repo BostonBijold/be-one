@@ -43,6 +43,8 @@ burgundy-light: #cf6a5f   (red as text/border)
 amber:          #c47a2a   (timer warning — 75% of target elapsed)
 blue-muted:     #3f6a87   (goal/task layer FILL — cream text on it ≈4.6:1)
 blue-light:     #6390b0   (goal/task layer as text/border)
+olive-wash:     #232a17   (Schedule routine block fill)
+blue-wash:      #1b2630   (Schedule calendar-event block fill)
 border:         #38352a
 border-light:   #4d4a3c
 ```
@@ -422,18 +424,18 @@ Every top-level tab is built. This section replaces the old "as of Jun 16 2025" 
 - **Quotes**: BUILT — `Quote` model, admin authoring UI, loading-screen virtue-pinned pick + nav-button random pick. See `docs/api/quotes-api.md`.
 - **Auth**: BUILT — Google OAuth and email/password (added for App Store review parity), plus in-app password change, self-service in-app account deletion (`DELETE /api/user/delete-account`, purges every user-scoped collection), and a Privacy Policy page. See `docs/project-structure.md`'s Authentication section.
 - **App Intents / Live Activity**: BUILT — native iOS-only features (Shortcuts/Siri/Spotlight "Trigger Habit," and a Lock Screen/Dynamic Island timer), the first custom native code in this project. See `docs/features/app-intents.md`, `live-activity.md`.
-- **FAB** (center bottom nav): BUILT — dial opening quick actions (resume the active timer, add a standalone habit, add a task/todo).
+- **Schedule** (center bottom nav, the home page since Dec 30 2026): BUILT — routines and Google Calendar events on one hour grid; Start a routine or mark an event from there. The FAB always opens it; a running timer resumes from the pill above the FAB; the on-demand quote moved to tapping the Header logo. See `docs/features/schedule.md`.
 - **Store**: a "Coming Soon" stub page exists at `/store` but nothing in the app currently links to it.
 
 **Bottom nav (actual, differs from the original plan below):**
 1. Routines (far left) — Today view
 2. Analytics — habit trends, variance, adherence
-3. *(FAB, center)* — quick actions dial
+3. *(FAB, center)* — Schedule (home): routines + calendar events on one hour grid
 4. Goals — goal list + Upcoming To-Dos backlog
 5. Virtues (far right) — daily check-in, weekly review, philosophy marketplace — not "Review"; `/review` still exists as a redirect shim to `/virtues` for old links
 
 **Top nav** (`components/Header.tsx`):
-- Left: static logo mark — **not currently a link** to anything
+- Left: logo mark — tapping it opens the on-demand quote (moved off the FAB, Dec 30 2026)
 - Center: **"Be One"** + date — the in-app title has diverged from this file's "A Good Man" branding; `app/layout.tsx`'s `<title>` metadata still says "A Good Man" while the rendered header and the iOS bundle id (`com.bostonbijold.beone`) both say "Be One." Worth a deliberate decision, not silently picking one.
 - Right: profile avatar (initial letter — not a Google icon — opens `/profile`)
 

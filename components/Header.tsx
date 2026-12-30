@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import QuoteScreen from "@/components/QuoteScreen";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = [
@@ -20,13 +22,24 @@ export default function Header({ userName, today, skipAuth }: Props) {
   const dayName = DAYS[date.getDay()];
   const monthName = MONTHS[date.getMonth()];
   const dayNum = date.getDate();
+  // The on-demand quote lives here now — the center nav button became the
+  // Schedule home (docs/features/schedule.md). The loading-screen quote is
+  // unchanged (app/(app)/layout.tsx).
+  const [quoteOpen, setQuoteOpen] = useState(false);
 
   return (
+    <>
+    {quoteOpen && <QuoteScreen mode="on-demand" onDismiss={() => setQuoteOpen(false)} />}
     <header className="fixed top-0 left-0 right-0 z-30 bg-bg border-b border-border" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="mx-auto max-w-mobile px-4 h-16 grid grid-cols-[44px_1fr_44px] items-center">
 
-        {/* Logo */}
-        <div className="flex items-center justify-start">
+        {/* Logo — tap for a quote */}
+        <button
+          type="button"
+          onClick={() => setQuoteOpen(true)}
+          aria-label="Show a quote"
+          className="flex items-center justify-start w-11 h-11 -ml-1 pl-1"
+        >
           <Image
             src="/logo.png"
             alt="A Good Man"
@@ -35,7 +48,7 @@ export default function Header({ userName, today, skipAuth }: Props) {
             style={{ filter: "invert(1)", opacity: 0.9 }}
             priority
           />
-        </div>
+        </button>
 
         {/* Title */}
         <div className="text-center">
@@ -69,5 +82,6 @@ export default function Header({ userName, today, skipAuth }: Props) {
 
       </div>
     </header>
+    </>
   );
 }

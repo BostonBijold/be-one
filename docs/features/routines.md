@@ -96,13 +96,9 @@ History is preserved automatically — `RoutineLog` keys on `{ userId, routineIt
 
 Tapping "Start Routine"/"Continue Routine" on a group (not shown for Habit groups) opens `components/RoutineSession.tsx`, which steps through that group's items one at a time in a single full-screen flow rather than expanding rows individually. Each item gets its own server-side `in_progress` record as it becomes current, and closing the session mid-item flushes that item's progress rather than discarding it — full mechanics in [timer.md](timer.md).
 
-## Day Plan timeline and routines on Google
+## Schedule and Google Calendar
 
-When Google Calendar is connected, `components/DayTimeline.tsx` shows routine blocks next to calendar events on an hour-by-hour strip at the top of the Today view. If the user picks a "Show routines on" calendar, each timed routine is also written to Google as weekly repeating blocks. Both use `lib/routine-plan.ts` for a group's planned duration per weekday. See [`schedule-accuracy.md`](schedule-accuracy.md) Part 4.
-
-## Google Calendar events section
-
-When Google Calendar is connected, `components/EventsSection.tsx` renders the selected day's calendar events after the To-Dos block, each marked Yes / No / Cancelled. These events never count toward the X/Y progress counter. See [`schedule-accuracy.md`](schedule-accuracy.md).
+Routines and calendar events are shown together on the **Schedule** page (center nav button), not here. Its Start button deep-links back with `/routines?startGroup=<groupId>`, which opens that group's Routine Session at its first not-done visible item. See [`schedule.md`](schedule.md). If the user picks a "Show routines on" calendar, each timed routine is also written to Google as weekly repeating blocks ([`schedule-accuracy.md`](schedule-accuracy.md) Part 4). Schedule and the write-back both use `lib/routine-plan.ts` for a group's planned duration per weekday.
 
 ## Files
 
