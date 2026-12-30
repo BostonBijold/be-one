@@ -114,8 +114,10 @@ export async function listEvents(
 export interface GoogleEventWrite {
   summary: string;
   description: string;
+  // dateTime may omit the offset when timeZone is given (required for recurring events).
   start: { dateTime: string; timeZone: string };
   end: { dateTime: string; timeZone: string };
+  recurrence?: string[];
   extendedProperties: { private: Record<string, string> };
   reminders: { useDefault: boolean };
 }

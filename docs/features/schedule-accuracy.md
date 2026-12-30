@@ -2,7 +2,7 @@
 
 # Google Calendar: Schedule Accuracy + Work Write-back
 
-> **Status (Dec 30 2026): Phases 1–3 (connection, schedule accuracy, `/work` write-back) BUILT, not yet verified against real Google. Phase 4 (release prep) PLANNED.** Parts 1–3 below describe the code as built. As each phase ships, rewrite its section to match what was built and flag anything that changed.
+> **Status (Dec 30 2026): Phases 1–3 (connection, schedule accuracy, `/work` write-back) and Part 4 (routines on Google + Day Plan timeline) BUILT, not yet verified against real Google. Release prep PLANNED.** Parts 1–4 below describe the code as built. As each phase ships, rewrite its section to match what was built and flag anything that changed.
 >
 > **Phase 1 files:** `models/CalendarConnection.ts`, `lib/google/token.ts` (scopes, `getGoogleAccount`, `saveCalendarGrant`, `getGoogleAccessToken`, `revokeCalendarGrant`), `lib/google/calendar.ts` (`googleCalendarFetch`, `listCalendars`), `lib/google/connection.ts` (`getCalendarStatus`, `disconnectCalendar`, `calendarErrorResponse`), `lib/calendar-actions.ts` (`connectGoogleCalendarAction` server action), `app/api/calendar/connection/route.ts`, `app/api/calendar/calendars/route.ts`, `components/GoogleCalendarCard.tsx` (mounted in `ProfileView`), the `events.signIn` hook in `lib/auth.ts`, and Calendar cleanup in `app/api/user/delete-account/route.ts`.
 >
@@ -268,6 +268,47 @@ Only new sessions go to the new calendar. Existing events stay where they are, w
 - Everything else in Phase 2 stands: one event per session, breaks off by default, `googleCalendarEventId`/`googleCalendarId` on the session.
 
 ---
+
+## Part 4: Routines on Google Calendar + Day Plan timeline
+
+Added Dec 30 2026 so you can see how your planned routines line up with your calendar, both inside Be One and in Google.
+
+**Decisions (Boston, Dec 30 2026):**
+- **The app owns routine events.** The routine's start time and items in Be One are the truth. Edits made to these events in Google are overwritten on the next sync.
+- **One block per routine,** e.g. "Morning Routine" 7:00–8:15, with the items listed in the description. Not one event per item.
+- **The lined-up view is a Day Plan timeline** at the top of the Today view.
+
+### Shared duration rule (`lib/routine-plan.ts`)
+
+A routine group's planned block on a given weekday runs from its `startTime` for the sum of `projectedMinutes` of its **active, timed** items scheduled that weekday. Checkbox items take no time, matching `RoutineGroupCard`'s total. The timeline and the Google write-back both use this one file, so they can't disagree. Groups with no `startTime`, and the Habits group, appear in neither.
+
+### Write-back to Google (`lib/calendar/routine-sync.ts`)
+
+- **Setting:** "Show routines on" on the Profile card, open to every connected user, not just admins. It sets `CalendarConnection.routineCalendarId`. The picker lists writable calendars only, plus Off.
+- **Weekly repeating events.** `weeklySeries` groups weekdays that run the identical set of timed items. Each group becomes one weekly repeating Google event (`RRULE:FREQ=WEEKLY;BYDAY=…`). For example, Mon/Wed/Fri at 70m with a workout, Tue/Thu at 25m without, and Sun at 20m become three series. Days with no timed items get no event.
+- **Time zone.** Events need an IANA time zone. The client's zone is saved on `CalendarConnection.timeZone` whenever the events route or the settings PATCH sends one.
+- **When it syncs.** There's no hook in every routine-editing route. Instead `reconcileRoutineEvents(userId, tz)` runs on each `GET /api/calendar/events` (every Today load and date change) and when the setting changes. When nothing changed, it only reads the database. Two signatures are stored per group on `RoutineCalendarLink`:
+  - **Timing** (calendar, time zone, start time, days and durations). When it changes, each old series is ended at the end of yesterday (`UNTIL`), so past occurrences stay in Google as history. A series that hasn't started yet is deleted. New series then start today, or on the next matching weekday. Progress is saved after each step, so a failure part-way never leaves events Be One has lost track of.
+  - **Content** (title and item list). When only this changes, the existing series are patched in place. No new series is created.
+- **Overlap guard.** A per-group `lockedUntil` field on `RoutineCalendarLink` (30 s) keeps two overlapping requests from creating duplicate series. The link is re-read once the lock is held.
+- **Tagging and reminders.** Events are tagged `extendedProperties.private.beOneSource = "routine"`, so schedule accuracy skips them: routines keep their own tracking. Reminders are off.
+- **Deleted groups.** When a group is deleted, its series are ended on the next sync and its link is removed.
+- **Disconnect and account deletion** go through `lib/calendar/disconnect.ts` (`disconnectCalendarFully`). It ends every routine series first, while the token still works, then runs the normal disconnect. That code is kept out of `lib/google/connection.ts` so `/work`, which imports that file, never loads routine models.
+- **Failures.** A Google API error on one group is logged and retried on the next Today load. Reconnect errors surface the usual reconnect state.
+
+### Day Plan timeline (`components/DayTimeline.tsx`)
+
+- **Placement:** at the top of the Today view, above the routine groups. It renders only when Calendar is connected and the day has at least one timed routine or event. It can be hidden with the Hide/Show toggle, which isn't remembered.
+- **Layout:** an hour-by-hour strip with routine blocks in the left lane (olive edge) and calendar events in the right (blue edge). Overlapping events share their lane side by side.
+- **Overlaps:** an event that overlaps a routine block gets a tobacco border and an "Overlaps Morning Routine" line, and the header shows "N overlaps."
+- **Times shown:** planned times only. No actual times from logs yet. A "now" line appears when viewing today.
+- **Data:** `lib/useCalendarDay.ts` does the one `/api/calendar/events` fetch, shared by `DayTimeline` and `EventsSection`.
+
+### Known gaps
+
+- Routine events in Google aren't updated the moment you edit a routine. They catch up on the next Today load, which usually happens right away since editing routines happens on that page.
+- **Weekly-cadence items** (counted per week rather than fixed to specific days) only follow `scheduledDays`.
+- **Skipped days aren't reflected.** A rest day or a missed routine still shows its block in Google. Google shows the plan, not what happened.
 
 ## Setup, privacy and account deletion
 

@@ -8,6 +8,8 @@ export interface ICalendarConnection extends Document {
   googleEmail: string;
   readCalendarIds: string[];     // calendars schedule accuracy reads
   workCalendarId: string | null; // where /work writes sessions; null = off
+  routineCalendarId: string | null; // where routines are written as weekly blocks; null = off
+  timeZone: string | null;       // last IANA tz a client reported — routine events need one
   needsReconnect: boolean;       // set when a token refresh gets invalid_grant
   lastSyncedAt: Date | null;     // event-sync throttle (Phase 2)
   connectedAt: Date;
@@ -21,6 +23,8 @@ const CalendarConnectionSchema = new Schema<ICalendarConnection>(
     googleEmail: { type: String, required: true },
     readCalendarIds: { type: [String], default: [] },
     workCalendarId: { type: String, default: null },
+    routineCalendarId: { type: String, default: null },
+    timeZone: { type: String, default: null },
     needsReconnect: { type: Boolean, default: false },
     lastSyncedAt: { type: Date, default: null },
     connectedAt: { type: Date, required: true },

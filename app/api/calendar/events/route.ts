@@ -4,6 +4,7 @@ import { getCalendarStatus } from "@/lib/google/connection";
 import { CalendarNotConnectedError, CalendarReconnectError } from "@/lib/google/token";
 import { syncCalendarEvents } from "@/lib/calendar/sync";
 import { getDayEvents } from "@/lib/calendar/events";
+import { reconcileRoutineEvents } from "@/lib/calendar/routine-sync";
 import { isDateString, isValidTimeZone } from "@/lib/calendar/dates";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ export async function GET(req: NextRequest) {
     try {
       const result = await syncCalendarEvents(userId, tz, { force: req.nextUrl.searchParams.get("refresh") === "1" });
       syncError = result.failedCalendars.length > 0;
+      // Push routine changes to Google (DB-only no-op when nothing changed).
+      await reconcileRoutineEvents(userId, tz);
     } catch (err) {
       if (err instanceof CalendarReconnectError || err instanceof CalendarNotConnectedError) {
         needsReconnect = true;

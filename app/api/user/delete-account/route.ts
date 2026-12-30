@@ -14,7 +14,7 @@ import Todo from "@/models/Todo";
 import VirtueCheckIn from "@/models/VirtueCheckIn";
 import AppIntentLink from "@/models/AppIntentLink";
 import HabitTemplate from "@/models/HabitTemplate";
-import { disconnectCalendar } from "@/lib/google/connection";
+import { disconnectCalendarFully } from "@/lib/calendar/disconnect";
 import EventMark from "@/models/EventMark";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +66,7 @@ export async function DELETE(req: NextRequest) {
   // Revoke the Google Calendar grant (best effort) and drop its settings
   // before the accounts doc holding the token is deleted below.
   try {
-    await disconnectCalendar(userId);
+    await disconnectCalendarFully(userId);
   } catch (err) {
     console.log("[delete-account] calendar disconnect failed:", String(err));
   }

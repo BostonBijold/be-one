@@ -18,6 +18,7 @@ export interface CalendarStatus {
   googleEmail: string | null;
   readCalendarIds: string[];
   workCalendarId: string | null;
+  routineCalendarId: string | null;
 }
 
 const NOT_ELIGIBLE: CalendarStatus = {
@@ -27,6 +28,7 @@ const NOT_ELIGIBLE: CalendarStatus = {
   googleEmail: null,
   readCalendarIds: [],
   workCalendarId: null,
+  routineCalendarId: null,
 };
 
 export async function getCalendarStatus(userId: string): Promise<CalendarStatus> {
@@ -38,6 +40,7 @@ export async function getCalendarStatus(userId: string): Promise<CalendarStatus>
     googleEmail: string;
     readCalendarIds: string[];
     workCalendarId: string | null;
+    routineCalendarId: string | null;
     needsReconnect: boolean;
   }>();
   const granted = hasCalendarScope(account.scope);
@@ -49,6 +52,7 @@ export async function getCalendarStatus(userId: string): Promise<CalendarStatus>
     googleEmail: conn?.googleEmail ?? null,
     readCalendarIds: conn?.readCalendarIds ?? [],
     workCalendarId: conn?.workCalendarId ?? null,
+    routineCalendarId: conn?.routineCalendarId ?? null,
   };
 }
 
@@ -67,7 +71,10 @@ export async function hasCalendarConnection(userId: string): Promise<boolean> {
   return !!(await CalendarConnection.exists({ userId }));
 }
 
-/** Revoke at Google, strip tokens, drop settings and the event cache. EventMark history is kept. */
+/**
+ * Revoke at Google, strip tokens, drop settings and the event cache. EventMark history is kept.
+ * Callers outside /work should use lib/calendar/disconnect.ts, which also ends routine events first.
+ */
 export async function disconnectCalendar(userId: string): Promise<void> {
   await revokeCalendarGrant(userId);
   await connectDB();

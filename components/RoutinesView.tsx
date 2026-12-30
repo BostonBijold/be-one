@@ -13,6 +13,8 @@ import AddHabitSheet from "@/components/AddHabitSheet";
 import TodoSection, { type TodoEntry } from "@/components/TodoSection";
 import EditTodoSheet from "@/components/EditTodoSheet";
 import EventsSection from "@/components/EventsSection";
+import DayTimeline from "@/components/DayTimeline";
+import { useCalendarDay } from "@/lib/useCalendarDay";
 import FABTaskSheet from "@/components/FABTaskSheet";
 import type { LogState } from "@/models/RoutineLog";
 import type { RowItem } from "@/components/RoutineItemRow";
@@ -72,6 +74,8 @@ export default function RoutinesView({
 }: Props) {
   const router = useRouter();
   const [selectedDate, setSelectedDate] = useState(today);
+  // Google Calendar events for the selected day — shared by DayTimeline and EventsSection.
+  const calendarDay = useCalendarDay(selectedDate);
   const prevTodayRef = useRef(today);
   const [virtue, setVirtue] = useState(initialVirtue);
   const [virtueOpen, setVirtueOpen] = useState(false);
@@ -793,6 +797,9 @@ export default function RoutinesView({
               </div>
             </div>
 
+            {/* Day Plan: routines and calendar events lined up by time — renders nothing unless connected */}
+            <DayTimeline groups={routineGroups} selectedDate={selectedDate} today={today} calendar={calendarDay.data} />
+
             {/* Routine groups (morning / afternoon / evening) */}
             <div className="space-y-8">
               {routineGroups.map((group) => (
@@ -826,7 +833,13 @@ export default function RoutinesView({
             />
 
             {/* Google Calendar events — renders nothing unless connected (docs/features/schedule-accuracy.md) */}
-            <EventsSection selectedDate={selectedDate} />
+            <EventsSection
+              data={calendarDay.data}
+              refreshing={calendarDay.refreshing}
+              pendingKey={calendarDay.pendingKey}
+              onRefresh={calendarDay.refresh}
+              onMark={calendarDay.setMark}
+            />
 
             {/* Standalone habits section */}
             {(habitGroups.length > 0) && (

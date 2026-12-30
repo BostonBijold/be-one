@@ -1,43 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Repeat, AlertTriangle } from "lucide-react";
+import { eventKey, type CalendarDayData, type DayEvent, type EventMark } from "@/lib/useCalendarDay";
 
 // Today-view Events section: the selected day's Google Calendar events, each
-// marked Yes / No / Cancelled. Renders nothing unless Calendar is connected.
-// Fetches client-side so a slow Google call never blocks the Routines page.
+// marked Yes / No / Cancelled. Data comes from useCalendarDay in RoutinesView
+// (shared with DayTimeline). Renders nothing unless Calendar is connected.
 // See docs/features/schedule-accuracy.md, "Today view".
 
-type Mark = "yes" | "no" | "cancelled";
-
-interface DayEvent {
-  calendarId: string;
-  googleEventId: string;
-  title: string;
-  start: string;
-  end: string;
-  isRepeatable: boolean;
-  status: "confirmed" | "tentative" | "cancelled";
-  mark: Mark | null;
-  markable: boolean;
-  removed: boolean;
+interface Props {
+  data: CalendarDayData | null;
+  refreshing: boolean;
+  pendingKey: string | null;
+  onRefresh: () => void;
+  onMark: (ev: DayEvent, value: EventMark) => void;
 }
 
-interface EventsResponse {
-  connected: boolean;
-  needsReconnect: boolean;
-  syncError: boolean;
-  events: DayEvent[];
-}
-
-const MARK_OPTIONS: { value: Mark; label: string; active: string }[] = [
+const MARK_OPTIONS: { value: EventMark; label: string; active: string }[] = [
   { value: "yes", label: "Yes", active: "bg-olive text-bg border-olive" },
   { value: "no", label: "No", active: "bg-burgundy text-text border-burgundy" },
   { value: "cancelled", label: "Cancelled", active: "bg-blue-muted text-text border-blue-muted" },
 ];
 
-const BORDER_BY_MARK: Record<Mark, string> = {
+const BORDER_BY_MARK: Record<EventMark, string> = {
   yes: "border-l-[3px] border-l-olive",
   no: "border-l-[3px] border-l-burgundy",
   cancelled: "border-l-[3px] border-l-blue-muted",
@@ -47,73 +33,7 @@ function fmtTime(iso: string) {
   return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-function browserTimeZone() {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch {
-    return "UTC";
-  }
-}
-
-export default function EventsSection({ selectedDate }: { selectedDate: string }) {
-  const [data, setData] = useState<EventsResponse | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [pending, setPending] = useState<string | null>(null);
-
-  const load = useCallback(
-    async (refresh = false) => {
-      const qs = new URLSearchParams({ date: selectedDate, tz: browserTimeZone() });
-      if (refresh) qs.set("refresh", "1");
-      const r = await fetch(`/api/calendar/events?${qs}`);
-      if (!r.ok) return null;
-      return (await r.json()) as EventsResponse;
-    },
-    [selectedDate]
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    setData(null);
-    load()
-      .then((d) => { if (!cancelled) setData(d); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [load]);
-
-  const refresh = async () => {
-    setRefreshing(true);
-    try {
-      const d = await load(true);
-      if (d) setData(d);
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  const setMark = async (ev: DayEvent, value: Mark) => {
-    if (!data) return;
-    const next = ev.mark === value ? null : value; // tapping the active mark clears it
-    const id = `${ev.calendarId}:${ev.googleEventId}`;
-    const apply = (mark: Mark | null) =>
-      setData((d) =>
-        d ? { ...d, events: d.events.map((e) => (e.calendarId === ev.calendarId && e.googleEventId === ev.googleEventId ? { ...e, mark } : e)) } : d
-      );
-    apply(next);
-    setPending(id);
-    try {
-      const r = await fetch("/api/calendar/events/mark", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ calendarId: ev.calendarId, googleEventId: ev.googleEventId, mark: next }),
-      });
-      if (!r.ok) apply(ev.mark);
-    } catch {
-      apply(ev.mark);
-    } finally {
-      setPending(null);
-    }
-  };
-
+export default function EventsSection({ data, refreshing, pendingKey, onRefresh, onMark }: Props) {
   if (!data || (!data.connected && !data.needsReconnect)) return null;
 
   if (data.needsReconnect) {
@@ -145,7 +65,7 @@ export default function EventsSection({ selectedDate }: { selectedDate: string }
         </span>
         <div className="flex-1 h-px bg-border" />
         <button
-          onClick={refresh}
+          onClick={onRefresh}
           disabled={refreshing}
           className="font-body text-caption text-muted hover:text-text transition-colors disabled:text-dim"
         >
@@ -159,23 +79,16 @@ export default function EventsSection({ selectedDate }: { selectedDate: string }
 
       <div className="space-y-2">
         {data.events.map((ev) => {
-          const id = `${ev.calendarId}:${ev.googleEventId}`;
+          const key = eventKey(ev);
           const googleCancelled = ev.status === "cancelled";
           const isFuture = new Date(ev.start).getTime() > now;
           return (
-            <div
-              key={id}
-              className={`rounded-card bg-card px-4 py-3 ${ev.mark ? BORDER_BY_MARK[ev.mark] : ""}`}
-            >
+            <div key={key} className={`rounded-card bg-card px-4 py-3 ${ev.mark ? BORDER_BY_MARK[ev.mark] : ""}`}>
               <div className="flex items-baseline gap-3">
                 <span className="font-body tabular-nums text-caption text-muted flex-shrink-0 w-[4.5rem]">
                   {fmtTime(ev.start)}
                 </span>
-                <p
-                  className={`font-body text-sm leading-tight flex-1 min-w-0 ${
-                    googleCancelled ? "text-dim line-through" : "text-text"
-                  }`}
-                >
+                <p className={`font-body text-sm leading-tight flex-1 min-w-0 ${googleCancelled ? "text-dim line-through" : "text-text"}`}>
                   {ev.title}
                 </p>
                 {ev.isRepeatable && (
@@ -193,8 +106,8 @@ export default function EventsSection({ selectedDate }: { selectedDate: string }
                       return (
                         <button
                           key={opt.value}
-                          onClick={() => setMark(ev, opt.value)}
-                          disabled={!ev.markable || pending === id}
+                          onClick={() => onMark(ev, opt.value)}
+                          disabled={!ev.markable || pendingKey === key}
                           aria-pressed={active}
                           className={`flex-1 min-h-[44px] rounded-lg border font-body text-sm transition-colors ${
                             active
@@ -211,11 +124,7 @@ export default function EventsSection({ selectedDate }: { selectedDate: string }
                   </div>
                   {!ev.markable && (
                     <p className="t-meta mt-2">
-                      {ev.removed
-                        ? "No longer in your tracked calendars"
-                        : isFuture
-                          ? "Can mark after it starts"
-                          : "Marking window closed"}
+                      {ev.removed ? "No longer in your tracked calendars" : isFuture ? "Can mark after it starts" : "Marking window closed"}
                     </p>
                   )}
                 </>

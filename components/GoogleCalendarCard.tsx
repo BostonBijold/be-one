@@ -15,6 +15,7 @@ interface Status {
   googleEmail: string | null;
   readCalendarIds: string[];
   workCalendarId: string | null;
+  routineCalendarId: string | null;
 }
 
 interface Calendar {
@@ -102,16 +103,18 @@ export default function GoogleCalendarCard({ canUseWork = false }: { canUseWork?
     }
   };
 
-  const setWorkCalendar = async (id: string | null) => {
+  const setWriteCalendar = async (field: "workCalendarId" | "routineCalendarId", id: string | null) => {
     if (!status || saving) return;
     const prev = status;
-    setStatus({ ...status, workCalendarId: id });
+    setStatus({ ...status, [field]: id });
     setSaving(true);
     try {
+      let timeZone = "UTC";
+      try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { /* keep UTC */ }
       const r = await fetch("/api/calendar/connection", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workCalendarId: id }),
+        body: JSON.stringify({ [field]: id, timeZone }),
       });
       const body = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -218,6 +221,29 @@ export default function GoogleCalendarCard({ canUseWork = false }: { canUseWork?
             </ul>
           )}
 
+          {calendars && (
+            <div className="mb-4">
+              <label htmlFor="routine-calendar" className="block font-body text-xs text-muted mb-2">
+                Show routines on
+              </label>
+              <select
+                id="routine-calendar"
+                value={status.routineCalendarId ?? ""}
+                onChange={(e) => setWriteCalendar("routineCalendarId", e.target.value || null)}
+                disabled={saving}
+                className="w-full bg-bg border border-border rounded-lg px-3 min-h-[44px] font-body text-sm text-text outline-none focus:border-border-light"
+              >
+                <option value="">Off</option>
+                {calendars.filter((c) => c.writable).map((c) => (
+                  <option key={c.id} value={c.id}>{c.summary}</option>
+                ))}
+              </select>
+              <p className="t-meta mt-1.5">
+                Each timed routine becomes a weekly repeating block. Be One keeps it in sync, so change times and items in the app.
+              </p>
+            </div>
+          )}
+
           {canUseWork && calendars && (
             <div className="mb-4">
               <label htmlFor="work-calendar" className="block font-body text-xs text-muted mb-2">
@@ -226,7 +252,7 @@ export default function GoogleCalendarCard({ canUseWork = false }: { canUseWork?
               <select
                 id="work-calendar"
                 value={status.workCalendarId ?? ""}
-                onChange={(e) => setWorkCalendar(e.target.value || null)}
+                onChange={(e) => setWriteCalendar("workCalendarId", e.target.value || null)}
                 disabled={saving}
                 className="w-full bg-bg border border-border rounded-lg px-3 min-h-[44px] font-body text-sm text-text outline-none focus:border-border-light"
               >

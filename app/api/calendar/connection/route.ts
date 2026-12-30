@@ -4,7 +4,10 @@ import { isAdmin } from "@/lib/admin";
 import { connectDB } from "@/lib/mongoose";
 import CalendarConnection from "@/models/CalendarConnection";
 import { listCalendars } from "@/lib/google/calendar";
-import { calendarErrorResponse, disconnectCalendar, getCalendarStatus } from "@/lib/google/connection";
+import { calendarErrorResponse, getCalendarStatus } from "@/lib/google/connection";
+import { disconnectCalendarFully } from "@/lib/calendar/disconnect";
+import { reconcileRoutineEvents } from "@/lib/calendar/routine-sync";
+import { isValidTimeZone } from "@/lib/calendar/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +23,8 @@ export async function GET() {
   return NextResponse.json(await getCalendarStatus(userId));
 }
 
-// PATCH /api/calendar/connection — body: { readCalendarIds?: string[], workCalendarId?: string | null }
+// PATCH /api/calendar/connection — body: { readCalendarIds?: string[], workCalendarId?: string | null,
+//   routineCalendarId?: string | null, timeZone?: string }
 // Ids are checked against the user's live Google calendar list; workCalendarId
 // must be writable and is admin-only (it feeds /work, which is admin-only).
 export async function PATCH(req: NextRequest) {
@@ -62,6 +66,14 @@ export async function PATCH(req: NextRequest) {
       }
       set.workCalendarId = id;
     }
+
+    if (body.routineCalendarId !== undefined) {
+      const id = body.routineCalendarId;
+      if (id !== null && (typeof id !== "string" || !byId.get(id)?.writable)) {
+        return NextResponse.json({ error: "routineCalendarId must be a calendar you can write to" }, { status: 400 });
+      }
+      set.routineCalendarId = id;
+    }
   } catch (err) {
     return calendarErrorResponse(err);
   }
@@ -72,6 +84,15 @@ export async function PATCH(req: NextRequest) {
 
   await connectDB();
   await CalendarConnection.updateOne({ userId }, { $set: set });
+
+  // Turning routines on/off or moving them to another calendar takes effect now.
+  if (set.routineCalendarId !== undefined) {
+    try {
+      await reconcileRoutineEvents(userId, isValidTimeZone(body.timeZone) ? body.timeZone : null);
+    } catch (err) {
+      return calendarErrorResponse(err);
+    }
+  }
   return NextResponse.json(await getCalendarStatus(userId));
 }
 
@@ -81,6 +102,6 @@ export async function DELETE() {
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  await disconnectCalendar(userId);
+  await disconnectCalendarFully(userId);
   return NextResponse.json(await getCalendarStatus(userId));
 }
